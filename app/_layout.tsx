@@ -1,0 +1,30 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from '@expo-google-fonts/manrope';
+import { Newsreader_400Regular, Newsreader_500Medium } from '@expo-google-fonts/newsreader';
+import { NotoSansDevanagari_400Regular, NotoSansDevanagari_600SemiBold } from '@expo-google-fonts/noto-sans-devanagari';
+import { NotoSerifDevanagari_400Regular } from '@expo-google-fonts/noto-serif-devanagari';
+import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { MiniPlayer } from '@/components/MiniPlayer';
+import { color } from '@/theme';
+
+const queryClient = new QueryClient();
+export default function RootLayout() {
+  // Newsreader_500Medium, NotoSerifDevanagari and the legacy Manrope names are still used by the Reels tab.
+  const [loaded] = useFonts({ Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Newsreader_400Regular, Newsreader_500Medium, NotoSansDevanagari_400Regular, NotoSansDevanagari_600SemiBold, NotoSerifDevanagari_400Regular });
+  if (!loaded) return <View style={{flex:1,backgroundColor:color.bg,alignItems:'center',justifyContent:'center'}}><ActivityIndicator color={color.text}/></View>;
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <StatusBar style="light" translucent />
+        <View style={{ flex: 1, backgroundColor: color.bg }}>
+          <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: color.bg } }} />
+          <MiniPlayer />
+        </View>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}

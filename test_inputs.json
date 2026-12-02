@@ -1,0 +1,41 @@
+{
+  "_notes": [
+    "Each case lists 'speakers' (voice names, in Speaker 1, Speaker 2 ... order) and either 'text' or 'text_file'.",
+    "Text uses 'Speaker N:' lines, as VibeVoice expects. Other backends should strip the prefixes (see run_tests.strip_speaker_tags).",
+    "Voice names resolve to <voices_dir>/<name>.wav for each backend."
+  ],
+  "cases": [
+    {
+      "id": "a_narration",
+      "kind": "narration",
+      "speakers": ["hi-Priya_woman"],
+      "text": "Speaker 1: हस्तिनापुर के राजमहल में उस दिन सन्नाटा छाया हुआ था। धृतराष्ट्र अपने सिंहासन पर बैठे थे, और संजय उनके सामने हाथ जोड़े खड़े थे।"
+    },
+    {
+      "id": "b_dialogue",
+      "kind": "two_speaker_dialogue",
+      "speakers": ["hi-Priya_woman", "in-Samuel_man"],
+      "_voice_note": "Only one Hindi voice (Priya) ships with the model. Speaker 2 uses the repo's Indian-English male voice in-Samuel_man as a stand-in. Swap in a Hindi male reference clip when you have one.",
+      "text": "Speaker 1: संजय, बताओ, कुरुक्षेत्र में क्या हो रहा है?\nSpeaker 2: महाराज, अर्जुन ने अपना धनुष नीचे रख दिया है।"
+    },
+    {
+      "id": "c_names",
+      "kind": "proper_names",
+      "speakers": ["hi-Priya_woman"],
+      "text": "Speaker 1: दुर्योधन, दुःशासन, अश्वत्थामा, युधिष्ठिर, श्रीकृष्ण"
+    },
+    {
+      "id": "d_shloka_meaning",
+      "kind": "shloka_plus_meaning",
+      "speakers": ["hi-Priya_woman"],
+      "text": "Speaker 1: कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥ तुम्हारा अधिकार केवल कर्म करने में है, उसके फलों में कभी नहीं।"
+    },
+    {
+      "id": "e_long_story",
+      "kind": "long_passage",
+      "speakers": ["hi-Priya_woman"],
+      "text_file": "story.txt",
+      "_note": "story.txt is a PLACEHOLDER (~2-3 min). Replace it with your real 3-5 min script. Lines without a 'Speaker N:' prefix are read by Speaker 1."
+    }
+  ]
+}
