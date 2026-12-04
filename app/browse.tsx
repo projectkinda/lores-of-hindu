@@ -63,6 +63,7 @@ export default function Browse() {
           </PressableScale>
         )) : !isError && (
           <View style={s.empty}>
+            {/* Full width, centred text: a shrink-wrapped Hindi title clips on Android (see typeHi in theme.ts). */}
             <Text style={[t.section, { color: color.text, textAlign: 'center', alignSelf: 'stretch' }]}>{c.stillWriting}</Text>
             <Text style={[font('400'), { fontSize: 15, lineHeight: 22, color: color.dim, textAlign: 'center', maxWidth: 280 }]}>
               {c.demandBody(label)}

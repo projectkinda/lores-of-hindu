@@ -58,6 +58,13 @@ export type TypeScale = typeof type;
 // Hindi titles. Newsreader and Manrope have no Devanagari, so titles name a Devanagari face
 // explicitly, and get ~1.3x line height so matras above and below the line aren't clipped.
 // Same sizes as English; letter spacing is 0 so conjuncts stay joined.
+//
+// Layout rule for these titles: never let a centring parent shrink-wrap one. On Android a
+// shrink-wrapped single line is sized by BoringLayout, which measures these Devanagari faces
+// narrower than they draw, so the text wraps inside a one-line box and loses its last word.
+// To centre a title, give it the full width and centre the text:
+//   style={[t.section, { textAlign: 'center', alignSelf: 'stretch' }]}
+// Titles that already fill their container (rows, cards, posters) are fine as they are.
 const deva = (family: string, fontSize: number): TextStyle =>
   ({ fontFamily: family, fontWeight: 'normal', fontSize, lineHeight: Math.round(fontSize * 1.3), letterSpacing: 0 });
 export const typeHi: TypeScale = {
