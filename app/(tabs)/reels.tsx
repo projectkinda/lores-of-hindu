@@ -1,8 +1,10 @@
+import { useEvent } from 'expo';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { BookmarkSimple, PaperPlaneTilt, Play } from 'phosphor-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, LayoutChangeEvent, Pressable, StyleSheet, Text, View, ViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, LayoutChangeEvent, Pressable, StyleSheet, Text, View, ViewToken } from 'react-native';
 import Animated, { Easing, FadeInDown, LinearTransition, ReduceMotion, cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorCard } from '@/components/ErrorCard';
@@ -10,46 +12,58 @@ import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '@/components/TabBar';
 import { Art } from '@/components/ui/Art';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Story } from '@/data/stories';
-import { useStories } from '@/lib/api';
-import { areaLabels, feelingLabels } from '@/i18n';
+import { Reel as ReelItem, useReels, useStories } from '@/lib/api';
+import { areaLabels, copy, feelingLabels } from '@/i18n';
 import { color, font, gutter, type } from '@/theme';
 
-// A reel stays clean (just the title) until the viewer has stayed on it this long.
-// Then the tags, the hook and the Listen button appear.
+// A reel stays clean until the viewer has stayed on it this long.
+// Then the tags, the clip's line and the Listen button appear.
 const REVEAL_MS = 30_000;
 
-const hooks = [
-  'A moment of doubt can reveal the duty that was hidden beneath certainty.',
-  'A gift of loyalty can become both a crown and a lifelong debt.',
-  'The fear of an outcome can pull the mind away from the work in front of it.',
-  'Silence in the face of wrong can shape every choice that follows.',
-];
-
 export default function Reels() {
-  const { data: stories = [], isError, refetch } = useStories();
+  const { data: reels, isPending, isFetching, refetch } = useReels();
+  // Only used to dress a reel with its story's art, length and tags. The feed itself is reels_feed_for.
+  const { data: stories } = useStories();
   const [viewportHeight, setViewportHeight] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
 
   const onLayout = (e: LayoutChangeEvent) => setViewportHeight(e.nativeEvent.layout.height);
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken<Story>[] }) => {
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken<ReelItem>[] }) => {
     const next = viewableItems.find(v => v.isViewable)?.index;
     if (next != null) setActiveIndex(next);
   }).current;
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 75 }).current;
   const reveal = useCallback((id: string) => setRevealed(prev => (prev.has(id) ? prev : new Set(prev).add(id))), []);
 
-  if (isError) return <View style={s.screen}><ErrorCard retry={refetch} /></View>;
+  if (isPending) return <View style={[s.screen, s.center]}><ActivityIndicator color={color.text} /></View>;
+  // No data at all means the load failed. A failed refresh keeps showing the reels we already have.
+  if (!reels) return <View style={[s.screen, s.center]}><ErrorCard retry={refetch} /></View>;
+  if (reels.length === 0) {
+    return (
+      <View style={[s.screen, s.center, { paddingHorizontal: gutter }]}>
+        <Text style={[type.section, { color: color.text, textAlign: 'center' }]}>{copy.reelsEmpty}</Text>
+        <Text style={[type.body, { color: color.dim, textAlign: 'center', marginTop: 8 }]}>{copy.reelsEmptyBody}</Text>
+        <PressableScale accessibilityRole="button" disabled={isFetching} onPress={() => refetch()} style={[s.listen, { alignSelf: 'center' }]}>
+          <Text style={[font('700'), { fontSize: 16, color: color.ink, paddingLeft: 4 }]}>{copy.retry}</Text>
+        </PressableScale>
+      </View>
+    );
+  }
 
   return (
     <View style={s.screen} onLayout={onLayout}>
       {viewportHeight > 0 && (
         <FlatList
-          data={stories}
+          data={reels}
           keyExtractor={x => x.id}
           renderItem={({ item, index }) => (
-            <Reel story={item} index={index} height={viewportHeight} active={index === activeIndex} revealed={revealed.has(item.id)} onReveal={() => reveal(item.id)} />
+            <Reel reel={item} story={stories?.find(x => x.id === item.story_id)} index={index} height={viewportHeight}
+              active={index === activeIndex} focused={focused} revealed={revealed.has(item.id)} onReveal={() => reveal(item.id)} />
           )}
+          extraData={[activeIndex, focused, revealed, stories]}
           pagingEnabled
           snapToInterval={viewportHeight}
           snapToAlignment="start"
@@ -68,7 +82,7 @@ export default function Reels() {
   );
 }
 
-function Reel({ story, index, height, active, revealed, onReveal }: { story: Story; index: number; height: number; active: boolean; revealed: boolean; onReveal: () => void }) {
+function Reel({ reel, story, index, height, active, focused, revealed, onReveal }: { reel: ReelItem; story?: Story; index: number; height: number; active: boolean; focused: boolean; revealed: boolean; onReveal: () => void }) {
   const insets = useSafeAreaInsets();
   const progress = useSharedValue(revealed ? 1 : 0);
 
@@ -86,9 +100,22 @@ function Reel({ story, index, height, active, revealed, onReveal }: { story: Sto
   const bottom = insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + 20; // sit above the floating tab bar
   const motion = ReduceMotion.System;
 
+  const isQuote = reel.kind === 'quote';
+  const heading = isQuote ? reel.text : (reel.story_title ?? reel.text);
+  const gita = reel.gita && !reel.attribution?.includes(reel.gita) ? `Gita ${reel.gita}` : null;
+  const meta = (isQuote
+    ? [reel.attribution, gita]
+    : [story && `${story.minutes} min`, reel.story_episode != null && `Episode ${reel.story_episode}`, gita, reel.attribution]
+  ).filter(Boolean).join(' · ');
+  const caption = !isQuote && heading !== reel.text ? reel.text : null;
+  const storyId = reel.story_id;
+  const open = storyId ? () => router.push(`/story/${storyId}`) : undefined;
+
   return (
     <View style={{ height }}>
-      <Art story={story} style={StyleSheet.absoluteFill} />
+      {/* The generated scene stays underneath, so a quote has a backdrop and a clip has one while loading. */}
+      <Art story={story} sceneIndex={story ? undefined : (reel.story_episode ?? index + 2)} style={StyleSheet.absoluteFill} />
+      {!isQuote && reel.media_url && <Clip uri={reel.media_url} playing={active && focused} />}
       <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,.45)', 'rgba(0,0,0,0)']} locations={[0, 1]} style={[s.fill, { height: 160 }]} />
       <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,.55)', 'rgba(0,0,0,.88)']} locations={[0, 0.55, 1]} style={[s.fill, { top: undefined, height: height * 0.6 }]} />
 
@@ -100,37 +127,63 @@ function Reel({ story, index, height, active, revealed, onReveal }: { story: Sto
 
       {/* right rail */}
       <View style={[s.rail, { bottom }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Save ${story.title}`} hitSlop={8} style={s.railBtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Save ${heading}`} hitSlop={8} style={s.railBtn}>
           <BookmarkSimple size={28} weight="bold" color={color.text} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Share ${story.title}`} hitSlop={8} style={s.railBtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Share ${heading}`} hitSlop={8} style={s.railBtn}>
           <PaperPlaneTilt size={28} weight="bold" color={color.text} />
         </Pressable>
       </View>
 
-      {/* bottom: title always; details only after the reveal */}
+      {/* bottom: quote or title always; details only after the reveal */}
       <Animated.View layout={LinearTransition.duration(300).reduceMotion(motion)} style={[s.info, { bottom }]}>
-        <Text style={[font('700'), s.title, s.shadow]} numberOfLines={2}>{story.title}</Text>
-        <Text style={[type.meta, s.shadow, { color: 'rgba(245,242,237,0.72)', marginTop: 4 }]}>
-          {story.minutes} min{story.gita ? ` · Gita ${story.gita}` : ''}
-        </Text>
+        <Pressable disabled={!open} onPress={open} accessibilityRole={open ? 'link' : undefined}>
+          <Text style={[font('700'), s.title, s.shadow]} numberOfLines={isQuote ? 8 : 2}>{heading}</Text>
+          {!!meta && <Text style={[type.meta, s.shadow, { color: 'rgba(245,242,237,0.72)', marginTop: isQuote ? 8 : 4 }]}>{meta}</Text>}
+        </Pressable>
 
         {revealed && (
-          <Animated.View entering={FadeInDown.duration(400).reduceMotion(motion)} style={{ marginTop: 14 }}>
-            <View style={s.tags}>
-              {story.areas.slice(0, 2).map(a => <Tag key={a} label={areaLabels[a]} />)}
-              {story.feelings.slice(0, 1).map(f => <Tag key={f} label={feelingLabels[f]} />)}
-            </View>
-            <Text style={[type.body, { color: 'rgba(245,242,237,0.78)', marginTop: 10, maxWidth: 320 }]}>{hooks[index % hooks.length]}</Text>
-            <PressableScale accessibilityRole="button" accessibilityLabel={`Listen to ${story.title}`} onPress={() => router.push(`/story/${story.id}`)} style={s.listen}>
-              <Play size={18} weight="fill" color={color.ink} />
-              <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>Listen <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}>{story.minutes} min</Text></Text>
-            </PressableScale>
+          <Animated.View entering={FadeInDown.duration(400).reduceMotion(motion)}>
+            {story && (
+              <View style={[s.tags, { marginTop: 14 }]}>
+                {story.areas.slice(0, 2).map(a => <Tag key={a} label={areaLabels[a]} />)}
+                {story.feelings.slice(0, 1).map(f => <Tag key={f} label={feelingLabels[f]} />)}
+              </View>
+            )}
+            {caption && <Text style={[type.body, { color: 'rgba(245,242,237,0.78)', marginTop: 10, maxWidth: 320 }]}>{caption}</Text>}
+            {open && (
+              <PressableScale accessibilityRole="button" accessibilityLabel={`Listen to ${reel.story_title ?? heading}`} onPress={open} style={s.listen}>
+                <Play size={18} weight="fill" color={color.ink} />
+                <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>Listen{story && <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}> {story.minutes} min</Text>}</Text>
+              </PressableScale>
+            )}
           </Animated.View>
         )}
       </Animated.View>
     </View>
   );
+}
+
+/** Full-bleed looping video. Plays only while its reel is on screen and the tab is focused. */
+function Clip({ uri, playing }: { uri: string; playing: boolean }) {
+  const player = useVideoPlayer(uri, p => { p.loop = true; });
+  const { status } = useEvent(player, 'statusChange', { status: player.status });
+  useEffect(() => {
+    if (playing) player.play();
+    else player.pause();
+  }, [playing, player]);
+
+  if (status === 'error') {
+    return (
+      <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, s.center]}>
+        <PressableScale accessibilityRole="button" onPress={() => { player.replaceAsync(uri).then(() => { if (playing) player.play(); }).catch(() => {}); }} style={s.tag}>
+          <Text style={[type.tag, { color: color.text }]}>{copy.clipError} · {copy.retry}</Text>
+        </PressableScale>
+      </View>
+    );
+  }
+  // textureView: a SurfaceView would not clip or layer correctly inside a paging list on Android.
+  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} surfaceType="textureView" pointerEvents="none" />;
 }
 
 function Tag({ label }: { label: string }) {
@@ -139,6 +192,7 @@ function Tag({ label }: { label: string }) {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
+  center: { alignItems: 'center', justifyContent: 'center' },
   fill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
   top: { position: 'absolute', left: gutter, right: gutter },
   track: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)', overflow: 'hidden' },

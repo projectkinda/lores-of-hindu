@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "plugins": ["expo-router"],
+    "plugins": ["expo-router", "expo-video"],
     "experiments": { "typedRoutes": true },
     "android": { "package": "com.dharmastories.app" },
     "ios": { "bundleIdentifier": "com.dharmastories.app" }

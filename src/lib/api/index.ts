@@ -71,7 +71,13 @@ export function useHomeLayout() {
   return useQuery({ queryKey: ['home-layout', lang], queryFn: () => rpc<HomeSection[]>('home_layout_for', { p_lang: lang }) });
 }
 
-export type Reel = Database['public']['Functions']['reels_feed_for']['Returns'][number];
+type ReelRow = Database['public']['Functions']['reels_feed_for']['Returns'][number];
+/** Generated types mark every column non-null; these are the ones that can actually be null. */
+export type Reel = Pick<ReelRow, 'id' | 'text'> & {
+  kind: 'quote' | 'clip';
+  attribution: string | null; media_url: string | null; duration_sec: number | null; gita: string | null;
+  story_id: string | null; story_title: string | null; story_episode: number | null;
+};
 export function useReels(limit = 20) {
   const lang = useLang();
   // Reels are shuffled server-side: cache for the session, don't refetch on focus.

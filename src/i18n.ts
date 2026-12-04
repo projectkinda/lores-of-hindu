@@ -8,6 +8,7 @@ export const copy = {
   notify: "Tell me when it's ready", notified: "Noted. We'll tell you", stillWriting: "We're still writing this one.",
   demandBody: 'Tell us you want it and we’ll make it sooner.', wantThis: 'I want this', demandNoted: 'Noted. Thank you',
   home: 'Home', reels: 'Reels', reelTitle: 'Story reels', swipeForNext: 'Swipe up for the next story',
+  reelsEmpty: 'No reels yet.', reelsEmptyBody: 'New quotes and clips will show up here.', clipError: "This clip didn't play",
   suggestedForYou: 'Suggested for you', quoteOfDay: 'Quote of the day', sceneOfDay: 'Scene of the day',
   dailyReflection: 'Daily reflection', exploreStories: 'Explore stories',
   library: 'Library', sage: 'Sage', soon: 'Soon', libraryEmpty: 'Your library is waiting.',
