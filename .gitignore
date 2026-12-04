@@ -12,3 +12,8 @@ expo-env.d.ts
 # @end expo-cli
 # local emulator screenshots
 emulator-*.png
+
+# supabase CLI cache
+supabase/.temp/
+.env
+.env.*
