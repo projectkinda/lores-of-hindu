@@ -2,6 +2,7 @@
 // language in useAppStore. Story, reel and section text from the backend is translated server-side.
 import type { Area, Feeling } from '@/data/stories';
 import { useAppStore, type Language } from '@/store/useAppStore';
+import { type, typeHi, type TypeScale } from '@/theme';
 
 const en = {
   // Tab bar
@@ -105,6 +106,11 @@ export const strings: Record<Language, Copy> = { EN: en, 'हि': hi };
 /** UI strings for the current language. */
 export function useCopy(): Copy {
   return strings[useAppStore(s => s.language)];
+}
+
+/** Title styles for the current language (English is the plain `type` scale). */
+export function useType(): TypeScale {
+  return useAppStore(s => s.language) === 'हि' ? typeHi : type;
 }
 
 /** Stable key order for chips and rows (same in every language). */

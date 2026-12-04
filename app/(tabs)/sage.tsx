@@ -1,17 +1,18 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SageDetail } from '@/components/ui/icons';
-import { useCopy } from '@/i18n';
+import { useCopy, useType } from '@/i18n';
 import { color, type } from '@/theme';
 
 export default function Sage() {
   const insets = useSafeAreaInsets();
   const c = useCopy();
+  const t = useType();
   return (
     <View style={[s.wrap, { paddingTop: insets.top }]}>
       <SageDetail width={112} height={112} color={color.text} />
       <Text style={[type.kicker, { color: color.dim, marginTop: 20 }]}>{c.comingSoon}</Text>
-      <Text style={[type.section, { color: color.text, marginTop: 4 }]}>{c.askSage}</Text>
+      <Text style={[t.section, { color: color.text, marginTop: 4 }]}>{c.askSage}</Text>
       <Text style={[type.body, { color: color.dim, textAlign: 'center', maxWidth: 300, marginTop: 6 }]}>
         {c.sageBody}
       </Text>

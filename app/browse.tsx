@@ -8,13 +8,14 @@ import { Art } from '@/components/ui/Art';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Area, Feeling } from '@/data/stories';
 import { useRequestStory, useStories } from '@/lib/api';
-import { areaKeys, feelingKeys, useCopy } from '@/i18n';
+import { areaKeys, feelingKeys, useCopy, useType } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { color, font, gutter, type } from '@/theme';
 
 export default function Browse() {
   const insets = useSafeAreaInsets();
   const c = useCopy();
+  const t = useType();
   const { area, feeling, setFilters } = useAppStore();
   const { data: stories = [], isError, refetch } = useStories();
   const request = useRequestStory();
@@ -34,7 +35,7 @@ export default function Browse() {
         <Pressable accessibilityRole="button" accessibilityLabel={c.back} onPress={() => router.back()} style={s.back}>
           <CaretLeft size={20} weight="bold" color={color.text} />
         </Pressable>
-        <Text style={[type.largeTitle, { color: color.text, marginTop: 16, marginBottom: 24 }]} accessibilityRole="header">{c.browse}</Text>
+        <Text style={[t.largeTitle, { color: color.text, marginTop: 16, marginBottom: 24 }]} accessibilityRole="header">{c.browse}</Text>
 
         <Group title={c.itsAbout}>
           {areaKeys.map(k => <Chip key={k} label={c.areas[k]} soonLabel={c.soon} selected={area === k} soon={!has('areas', k)} onPress={() => setFilters(area === k ? null : k, feeling)} />)}
@@ -54,7 +55,7 @@ export default function Browse() {
           <PressableScale key={x.id} onPress={() => router.push(`/story/${x.id}`)} accessibilityRole="button" accessibilityLabel={`${x.title}, ${c.minutesA11y(x.minutes)}`} style={s.li}>
             <Art story={x} style={{ width: 64, height: 64, borderRadius: 14 }} />
             <View style={[s.tx, i === out.length - 1 && { borderBottomWidth: 0 }]}>
-              <Text style={[type.cardTitle, { color: color.text }]} numberOfLines={2}>{x.title}</Text>
+              <Text style={[t.cardTitle, { color: color.text }]} numberOfLines={2}>{x.title}</Text>
               <Text style={[type.meta, { color: color.dim, marginTop: 3 }]} numberOfLines={1}>
                 {c.min(x.minutes)}{x.free ? ` · ${c.free}` : ''} · {x.feelings.map(f => c.feelings[f]).join(', ')}
               </Text>
@@ -62,7 +63,7 @@ export default function Browse() {
           </PressableScale>
         )) : !isError && (
           <View style={s.empty}>
-            <Text style={[type.section, { color: color.text }]}>{c.stillWriting}</Text>
+            <Text style={[t.section, { color: color.text }]}>{c.stillWriting}</Text>
             <Text style={[font('400'), { fontSize: 15, lineHeight: 22, color: color.dim, textAlign: 'center', maxWidth: 280 }]}>
               {c.demandBody(label)}
             </Text>

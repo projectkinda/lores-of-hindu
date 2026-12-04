@@ -2,8 +2,8 @@ import { CaretRight } from 'phosphor-react-native';
 import { ReactNode } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Story } from '@/data/stories';
-import { useCopy } from '@/i18n';
-import { color, font, gutter, radius, type } from '@/theme';
+import { useCopy, useType } from '@/i18n';
+import { color, gutter, radius, type } from '@/theme';
 import { Art } from './Art';
 import { Glass } from './Glass';
 import { Library } from './icons';
@@ -17,10 +17,11 @@ export function FreeTag() {
 }
 
 export function SectionHeader({ title, count, icon, onPress }: { title: string; count?: number; icon?: ReactNode; onPress?: () => void }) {
+  const t = useType();
   const body = (
     <>
       {icon}
-      <Text style={[type.section, { color: color.text }]} accessibilityRole="header">{title}</Text>
+      <Text style={[t.section, { color: color.text }]} accessibilityRole="header">{title}</Text>
       {count != null && <Text style={[type.section, { color: color.faint, fontWeight: '600', marginLeft: 2 }]}>{count}</Text>}
       {onPress && <CaretRight size={18} weight="bold" color={color.faint} style={{ marginTop: 2 }} />}
     </>
@@ -51,6 +52,7 @@ export function HRow<T>({ data, width, render }: { data: T[]; width: number; ren
 /** Landscape card used by the situation rows. */
 export function StoryCard({ story, onPress }: { story: Story; onPress: () => void }) {
   const c = useCopy();
+  const t = useType();
   return (
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${story.title}, ${c.minutesA11y(story.minutes)}`} style={{ width: 272, gap: 12 }}>
       <View>
@@ -58,7 +60,7 @@ export function StoryCard({ story, onPress }: { story: Story; onPress: () => voi
         {story.free && <FreeTag />}
       </View>
       <View>
-        <Text style={[type.cardTitle, { color: color.text }]} numberOfLines={2}>{story.title}</Text>
+        <Text style={[t.cardTitle, { color: color.text }]} numberOfLines={2}>{story.title}</Text>
         <View style={s.metaRow}>
           <Text style={[type.meta, { color: color.dim }]}>{c.min(story.minutes)}{story.gita ? ' ·' : ''}</Text>
           {story.gita && <>
@@ -74,6 +76,7 @@ export function StoryCard({ story, onPress }: { story: Story; onPress: () => voi
 /** Portrait poster used by the season rows. */
 export function Poster({ story, onPress }: { story: Story; onPress: () => void }) {
   const c = useCopy();
+  const t = useType();
   return (
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${story.title}, ${c.episode(story.episode)}, ${c.minutesA11y(story.minutes)}`} style={{ width: 156, height: 228, borderRadius: radius.md, overflow: 'hidden' }}>
       <Art story={story} style={StyleSheet.absoluteFill} />
@@ -83,7 +86,7 @@ export function Poster({ story, onPress }: { story: Story; onPress: () => void }
       {story.free && <FreeTag />}
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
         <Text style={[type.tag, { color: 'rgba(245,242,237,0.66)', letterSpacing: 0.2 }]}>{c.ep(story.episode)} · {c.min(story.minutes)}</Text>
-        <Text style={[font('600'), { color: color.text, fontSize: 16, lineHeight: 20, letterSpacing: -0.1, marginTop: 2 }]} numberOfLines={3}>{story.title}</Text>
+        <Text style={[t.posterTitle, { color: color.text, marginTop: 2 }]} numberOfLines={3}>{story.title}</Text>
       </View>
     </PressableScale>
   );

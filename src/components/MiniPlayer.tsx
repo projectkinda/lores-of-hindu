@@ -6,7 +6,7 @@ import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '@/components/TabBar';
 import { Art } from '@/components/ui/Art';
 import { Glass } from '@/components/ui/Glass';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { useCopy } from '@/i18n';
+import { useCopy, useType } from '@/i18n';
 import { useInProgress, useStories } from '@/lib/api';
 import { useAppStore } from '@/store/useAppStore';
 import { color, type } from '@/theme';
@@ -18,6 +18,7 @@ export function MiniPlayer() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const c = useCopy();
+  const t = useType();
   const isNewUser = useAppStore(x => x.isNewUser);
   const { data: progress } = useInProgress();
   const { data: stories } = useStories();
@@ -38,7 +39,7 @@ export function MiniPlayer() {
         <Glass tint="rgba(34,32,30,0.78)" intensity={60} style={s.card}>
           <Art story={story} style={s.thumb} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[type.cardTitle, { fontSize: 15, color: color.text }]} numberOfLines={1}>{story.title}</Text>
+            <Text style={[t.cardTitle, { fontSize: 15, color: color.text }]} numberOfLines={1}>{story.title}</Text>
             <Text style={[type.meta, { fontSize: 13, color: color.dim }]}>{c.timeLeft(fmt(secondsLeft))}</Text>
           </View>
           <View style={s.play}><Play size={22} weight="fill" color={color.text} /></View>

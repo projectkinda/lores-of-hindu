@@ -14,7 +14,7 @@ import { DiyaFill, SageDetail, Sun } from '@/components/ui/icons';
 import { HRow, Poster, SectionHeader, ScrimBottom, StoryCard } from '@/components/ui/Parts';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Area, Feeling, Story } from '@/data/stories';
-import { areaKeys as AREAS, useCopy } from '@/i18n';
+import { areaKeys as AREAS, useCopy, useType } from '@/i18n';
 import { useHomeLayout, useJoinSageWaitlist, useProfile, useStories } from '@/lib/api';
 import { useAppStore } from '@/store/useAppStore';
 import { color, font, gutter, radius, type } from '@/theme';
@@ -25,6 +25,7 @@ const HERO_HEIGHT = 540;
 const goStory = (s: Story) => router.push(`/story/${s.id}`);
 
 export default function Home() {
+  const t = useType();
   const insets = useSafeAreaInsets();
   const c = useCopy();
   const { data: stories, isLoading, isError, refetch } = useStories();
@@ -89,7 +90,7 @@ export default function Home() {
           </View>
           <View style={s.heroBody}>
             <Text style={[type.kicker, { color: color.dim, letterSpacing: 0.1 }]}>{kicker}</Text>
-            <Text style={[type.heroTitle, { color: color.text }]}>{hero.title}</Text>
+            <Text style={[t.heroTitle, { color: color.text }]}>{hero.title}</Text>
             <Text style={[type.body, { color: 'rgba(245,242,237,0.72)', maxWidth: 320, lineHeight: 23 }]}>{hook}</Text>
             <View style={s.actions}>
               <PressableScale accessibilityRole="button" accessibilityLabel={`${c.listen}, ${c.minutesA11y(hero.minutes)}`} onPress={() => goStory(hero)} style={s.play}>
@@ -137,7 +138,7 @@ export default function Home() {
             </View>
             <View style={s.sageBody}>
               <Text style={[type.kicker, { color: color.dim }]}>{c.comingSoon}</Text>
-              <Text style={[type.section, { color: color.text, letterSpacing: -0.4 }]}>{sectionTitle('sage_teaser') ?? c.askSage}</Text>
+              <Text style={[t.section, { color: color.text }]}>{sectionTitle('sage_teaser') ?? c.askSage}</Text>
               <Text style={[font('400'), { fontSize: 15, lineHeight: 22, color: color.dim }]}>{c.sageBody}</Text>
               {joined
                 ? <Text style={[s.pillText, { color: color.dim, marginTop: 12, height: 44, lineHeight: 44 }]}>{c.notified}</Text>

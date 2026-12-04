@@ -13,7 +13,7 @@ import { Art } from '@/components/ui/Art';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Story } from '@/data/stories';
 import { Reel as ReelItem, useReels, useStories } from '@/lib/api';
-import { useCopy } from '@/i18n';
+import { useCopy, useType } from '@/i18n';
 import { color, font, gutter, type } from '@/theme';
 
 // A reel stays clean until the viewer has stayed on it this long.
@@ -22,6 +22,7 @@ const REVEAL_MS = 30_000;
 
 export default function Reels() {
   const copy = useCopy();
+  const t = useType();
   const { data: reels, isPending, isFetching, refetch } = useReels();
   // Only used to dress a reel with its story's art, length and tags. The feed itself is reels_feed_for.
   const { data: stories } = useStories();
@@ -45,7 +46,7 @@ export default function Reels() {
   if (reels.length === 0) {
     return (
       <View style={[s.screen, s.center, { paddingHorizontal: gutter }]}>
-        <Text style={[type.section, { color: color.text, textAlign: 'center' }]}>{copy.reelsEmpty}</Text>
+        <Text style={[t.section, { color: color.text, textAlign: 'center' }]}>{copy.reelsEmpty}</Text>
         <Text style={[type.body, { color: color.dim, textAlign: 'center', marginTop: 8 }]}>{copy.reelsEmptyBody}</Text>
         <PressableScale accessibilityRole="button" accessibilityLabel={copy.retry} disabled={isFetching} onPress={() => refetch()} style={[s.listen, { alignSelf: 'center' }]}>
           <Text style={[font('700'), { fontSize: 16, color: color.ink, paddingLeft: 4 }]}>{copy.retry}</Text>
@@ -86,6 +87,7 @@ export default function Reels() {
 function Reel({ reel, story, index, height, active, focused, revealed, onReveal }: { reel: ReelItem; story?: Story; index: number; height: number; active: boolean; focused: boolean; revealed: boolean; onReveal: () => void }) {
   const insets = useSafeAreaInsets();
   const c = useCopy();
+  const t = useType();
   const progress = useSharedValue(revealed ? 1 : 0);
 
   // Fill the top bar over REVEAL_MS while this reel is on screen, then reveal the details.
@@ -124,7 +126,7 @@ function Reel({ reel, story, index, height, active, focused, revealed, onReveal 
       {/* top: one slim progress bar toward the reveal */}
       <View pointerEvents="none" style={[s.top, { top: insets.top + 10 }]}>
         <View style={s.track}><Animated.View style={[s.fillBar, barStyle]} /></View>
-        <Text style={[type.cardTitle, s.shadow, { color: color.text, marginTop: 12 }]}>{c.reels}</Text>
+        <Text style={[t.cardTitle, s.shadow, { color: color.text, marginTop: 12 }]}>{c.reels}</Text>
       </View>
 
       {/* right rail */}
@@ -140,7 +142,7 @@ function Reel({ reel, story, index, height, active, focused, revealed, onReveal 
       {/* bottom: quote or title always; details only after the reveal */}
       <Animated.View layout={LinearTransition.duration(300).reduceMotion(motion)} style={[s.info, { bottom }]}>
         <Pressable disabled={!open} onPress={open} accessibilityRole={open ? 'link' : undefined}>
-          <Text style={[font('700'), s.title, s.shadow]} numberOfLines={isQuote ? 8 : 2}>{heading}</Text>
+          <Text style={[t.reelTitle, s.title, s.shadow]} numberOfLines={isQuote ? 8 : 2}>{heading}</Text>
           {!!meta && <Text style={[type.meta, s.shadow, { color: 'rgba(245,242,237,0.72)', marginTop: isQuote ? 8 : 4 }]}>{meta}</Text>}
         </Pressable>
 
@@ -204,7 +206,7 @@ const s = StyleSheet.create({
   rail: { position: 'absolute', right: 10, gap: 8, alignItems: 'center' },
   railBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   info: { position: 'absolute', left: gutter, right: 76 },
-  title: { color: color.text, fontSize: 24, lineHeight: 29, letterSpacing: -0.4 },
+  title: { color: color.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: { height: 28, paddingHorizontal: 12, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)', justifyContent: 'center' },
   listen: { marginTop: 16, height: 50, alignSelf: 'flex-start', paddingLeft: 20, paddingRight: 24, borderRadius: 999, backgroundColor: color.text, flexDirection: 'row', alignItems: 'center', gap: 10 },

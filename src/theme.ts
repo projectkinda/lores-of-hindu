@@ -50,4 +50,22 @@ export const type = {
   kicker: { ...font('600'), fontSize: 13 } as TextStyle,
   tag: { ...font('600'), fontSize: 12 } as TextStyle,
   tabLabel: { ...font('600'), fontSize: 11 } as TextStyle,
+  posterTitle: { ...font('600'), fontSize: 16, lineHeight: 20, letterSpacing: -0.1 } as TextStyle,
+  reelTitle: { ...font('700'), fontSize: 24, lineHeight: 29, letterSpacing: -0.4 } as TextStyle,
+};
+export type TypeScale = typeof type;
+
+// Hindi titles. Newsreader and Manrope have no Devanagari, so titles name a Devanagari face
+// explicitly, and get ~1.3x line height so matras above and below the line aren't clipped.
+// Same sizes as English; letter spacing is 0 so conjuncts stay joined.
+const deva = (family: string, fontSize: number): TextStyle =>
+  ({ fontFamily: family, fontWeight: 'normal', fontSize, lineHeight: Math.round(fontSize * 1.3), letterSpacing: 0 });
+export const typeHi: TypeScale = {
+  ...type,
+  heroTitle: deva('NotoSerifDevanagari_700Bold', 36),
+  largeTitle: deva('NotoSansDevanagari_700Bold', 34),
+  section: deva('NotoSansDevanagari_700Bold', 22),
+  cardTitle: deva('NotoSansDevanagari_600SemiBold', 17),
+  posterTitle: deva('NotoSansDevanagari_600SemiBold', 16),
+  reelTitle: deva('NotoSansDevanagari_700Bold', 24),
 };
