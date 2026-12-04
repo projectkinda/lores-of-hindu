@@ -4,8 +4,10 @@ import type { User } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { queryClient } from '@/lib/queryClient';
+import { forgetPushToken, unregisterPushToken } from '@/lib/notifications';
+import { persister, queryClient } from '@/lib/queryClient';
 import { ensureSession, resetSession, supabase } from '@/lib/supabase';
+import { resetLocalState } from '@/store/useAppStore';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -13,7 +15,7 @@ WebBrowser.maybeCompleteAuthSession();
 const redirectTo = Linking.createURL('auth-callback');
 
 /** Queries that belong to one user; dropped whenever the signed-in user changes. */
-const USER_QUERIES = ['profile', 'in-progress', 'history'];
+const USER_QUERIES = ['profile', 'in-progress', 'history', 'saves'];
 
 /** The current Supabase user, kept in sync with sign-in, linking and sign-out. */
 export function useAuthUser(): User | null {
@@ -70,20 +72,29 @@ export async function signInWithGoogle() {
   return ok;
 }
 
-/** Sign out and start again as a fresh guest. */
+/** Sign out and start again as a fresh guest. This phone stops getting the old account's notifications. */
 export async function signOut() {
+  await unregisterPushToken().catch(() => {});
   await supabase.auth.signOut({ scope: 'local' });
   await startOverAsGuest();
 }
 
-/** Deletes the account and everything stored for it, then starts again as a fresh guest. */
+/**
+ * Deletes the account and everything stored for it (Edge Function delete-account, POST with the
+ * user's JWT, answers {ok:true}), then wipes this phone: session, persisted query cache, local
+ * state. Starts again as a fresh guest. Throws, leaving everything as it was, if the call fails.
+ */
 export async function deleteAccount() {
-  // TODO: the "delete-account" Edge Function isn't deployed yet, so this fails and the screen shows
-  // the error. When it exists it should delete the auth user (service role, server side) and their rows.
-  const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
+  const { data, error } = await supabase.functions.invoke<{ ok?: boolean }>('delete-account', { method: 'POST' });
   if (error) throw error;
-  await supabase.auth.signOut({ scope: 'local' });
-  await startOverAsGuest();
+  if (!data?.ok) throw new AuthError('delete_failed');
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {}); // the user is gone server-side
+  await forgetPushToken().catch(() => {});
+  queryClient.clear();
+  await persister.removeClient();
+  resetLocalState();
+  resetSession();
+  await ensureSession();
 }
 
 async function startOverAsGuest() {

@@ -28,6 +28,15 @@ export const useAppStore = create<AppState>((set, get) => ({
   setFilters: (area, feeling) => set({ area, feeling }),
 }));
 
+/**
+ * After account deletion: back to a first-run state. The language stays, since it is this phone's
+ * setting and the screen is showing it; the new guest profile is given it below.
+ */
+export function resetLocalState() {
+  useAppStore.setState({ isNewUser: true, area: null, feeling: null });
+  saveLanguage(useAppStore.getState().language);
+}
+
 const toCode = (l: Language) => (l === 'EN' ? 'en' : 'hi');
 const fromCode = (c: string): Language => (c === 'hi' ? 'हि' : 'EN');
 const LANG_KEY = 'language';

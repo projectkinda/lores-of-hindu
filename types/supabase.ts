@@ -60,6 +60,28 @@ export type Database = {
           },
         ]
       }
+      device_tokens: {
+        Row: {
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       epic_text: {
         Row: {
           epic_id: string
@@ -312,6 +334,10 @@ export type Database = {
           id: string
           language: string
           last_active_date: string | null
+          notif_daily_verse: boolean
+          notif_new_episodes: boolean
+          notif_request_ready: boolean
+          notif_resume: boolean
           streak_count: number
         }
         ComputedFields: never
@@ -322,6 +348,10 @@ export type Database = {
           id: string
           language?: string
           last_active_date?: string | null
+          notif_daily_verse?: boolean
+          notif_new_episodes?: boolean
+          notif_request_ready?: boolean
+          notif_resume?: boolean
           streak_count?: number
         }
         Update: {
@@ -331,6 +361,10 @@ export type Database = {
           id?: string
           language?: string
           last_active_date?: string | null
+          notif_daily_verse?: boolean
+          notif_new_episodes?: boolean
+          notif_request_ready?: boolean
+          notif_resume?: boolean
           streak_count?: number
         }
         Relationships: [
@@ -429,6 +463,33 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      saves: {
+        Row: {
+          created_at: string
+          story_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          story_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          story_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saves_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: false
+            referencedRelation: "stories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       season_text: {
         Row: {
@@ -838,6 +899,13 @@ export type Database = {
         }
         Returns: Json
       }
+      my_saves: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          saved_at: string
+          story_id: string
+        }[]
+      }
       public_file_url: {
         Args: { p_bucket: string; p_path: string }
         Returns: string
@@ -861,10 +929,23 @@ export type Database = {
           text: string
         }[]
       }
+      register_device_token: {
+        Args: { p_platform: string; p_token: string }
+        Returns: undefined
+      }
       request_story: {
         Args: {
           p_area?: Database["public"]["Enums"]["area"]
           p_feeling?: Database["public"]["Enums"]["feeling"]
+        }
+        Returns: undefined
+      }
+      set_notification_prefs: {
+        Args: {
+          p_daily_verse: boolean
+          p_new_episodes: boolean
+          p_request_ready: boolean
+          p_resume: boolean
         }
         Returns: undefined
       }
@@ -899,6 +980,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      toggle_save: { Args: { p_story_id: string }; Returns: boolean }
+      unregister_device_token: { Args: { p_token: string }; Returns: undefined }
     }
     Enums: {
       area: "work" | "love" | "family" | "money" | "health"

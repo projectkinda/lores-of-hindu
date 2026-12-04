@@ -13,11 +13,14 @@ export const queryClient = new QueryClient({
 });
 
 // What Home needs to paint on relaunch. Not reels (shuffled per session), not audio (signed URLs expire).
-const PERSISTED = new Set(['stories', 'home-layout', 'profile', 'in-progress']);
+// Saves too, so bookmarks show their state at once.
+const PERSISTED = new Set(['stories', 'home-layout', 'profile', 'in-progress', 'saves']);
+
+export const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'query-cache', throttleTime: 2000 });
 
 /** Home paints from this cache at once on relaunch; stale queries then refetch behind it. */
 export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
-  persister: createAsyncStoragePersister({ storage: AsyncStorage, key: 'query-cache', throttleTime: 2000 }),
+  persister,
   maxAge: PERSIST_MAX_AGE,
   buster: 'v1', // bump when a persisted query's data shape changes
   dehydrateOptions: {

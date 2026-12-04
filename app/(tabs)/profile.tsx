@@ -14,39 +14,45 @@ import { Group, Row } from '@/components/ui/Settings';
 import { FEEDBACK_EMAIL, PRIVACY_URL, TERMS_URL } from '@/constants';
 import { useCopy, useType, type Copy } from '@/i18n';
 import { AuthError, deleteAccount, linkGoogle, signInWithGoogle, signOut, useAuthUser } from '@/lib/auth';
-import { ensureNotificationPermission } from '@/lib/notifications';
+import { type NotifKey, useProfile, useSetNotifPref } from '@/lib/api';
+import { ensureNotificationPermission, registerPushToken, unregisterPushToken } from '@/lib/notifications';
 import { color, font, gutter, radius, type } from '@/theme';
 
-type NotifKey = 'newEpisodes' | 'dailyVerse' | 'pickUp' | 'requestReady';
 const notifRows: { key: NotifKey; label: (c: Copy) => string }[] = [
-  { key: 'newEpisodes', label: c => c.notifNewEpisodes },
-  { key: 'dailyVerse', label: c => c.notifDailyVerse },
-  { key: 'pickUp', label: c => c.notifPickUp },
-  { key: 'requestReady', label: c => c.notifRequestReady },
+  { key: 'notif_new_episodes', label: c => c.notifNewEpisodes },
+  { key: 'notif_daily_verse', label: c => c.notifDailyVerse },
+  { key: 'notif_resume', label: c => c.notifPickUp },
+  { key: 'notif_request_ready', label: c => c.notifRequestReady },
 ];
 
 const ICON = { size: 22, color: color.text } as const;
+
+const pickNotifs = (p?: Partial<Record<NotifKey, boolean>>): Record<NotifKey, boolean> =>
+  Object.fromEntries(notifRows.map(({ key }) => [key, !!p?.[key]])) as Record<NotifKey, boolean>;
 
 export default function Profile() {
   const insets = useSafeAreaInsets();
   const c = useCopy();
   const t = useType();
 
-  // TODO: sync to the user's profile prefs once the backend has a column for them. Local only for now.
-  const [notif, setNotif] = useState<Record<NotifKey, boolean>>({ newEpisodes: false, dailyVerse: false, pickUp: false, requestReady: false });
+  // Flags live on the profile row, so they survive restarts and follow the account.
+  const { data: profile } = useProfile();
+  const setPref = useSetNotifPref();
+  const [denied, setDenied] = useState(false);
   const toggle = async (key: NotifKey, on: boolean) => {
-    // The OS prompt appears only when the first switch goes on, not on opening the screen.
-    if (on && !Object.values(notif).some(Boolean)) {
+    if (on) {
+      // Prompts only if the app may still ask; never on opening the screen.
       const granted = await ensureNotificationPermission().catch(() => false);
-      if (!granted) {
-        Alert.alert(c.notifOffTitle, c.notifOffBody, [
-          { text: c.cancel, style: 'cancel' },
-          { text: c.openSettings, onPress: () => Linking.openSettings() },
-        ]);
-        return;
-      }
+      setDenied(!granted);
+      if (!granted) return; // the switch is controlled by the profile, so it springs back off
     }
-    setNotif(n => ({ ...n, [key]: on }));
+    const next = { ...pickNotifs(profile), [key]: on };
+    setPref.mutate({ key, on }, {
+      onSuccess: () => {
+        if (on) registerPushToken().catch(e => console.warn('Push token not registered', e));
+        else if (!Object.values(next).some(Boolean)) unregisterPushToken().catch(e => console.warn('Push token not removed', e));
+      },
+    });
   };
 
   const [deleting, setDeleting] = useState(false);
@@ -80,22 +86,35 @@ export default function Profile() {
         <Row icon={<ClockCounterClockwise {...ICON} />} label={c.history} onPress={() => router.push('/history')} />
       </Group>
 
-      <Group title={c.notifications}>
-        {notifRows.map(({ key, label }) => (
-          <Row
-            key={key}
-            label={label(c)}
-            trailing={
-              <Switch
-                accessibilityLabel={label(c)}
-                value={notif[key]}
-                onValueChange={on => toggle(key, on)}
-                trackColor={{ false: 'rgba(255,255,255,0.16)', true: color.text }}
-                thumbColor={notif[key] ? color.ink : '#d9d4cc'}
-              />
-            }
-          />
-        ))}
+      <Group
+        title={c.notifications}
+        footer={denied && (
+          <Text style={[type.meta, { color: color.dim }]}>
+            {c.notifDeniedHint}{' '}
+            <Text accessibilityRole="link" onPress={() => Linking.openSettings()} style={{ color: color.text, textDecorationLine: 'underline' }}>
+              {c.openSettings}
+            </Text>
+          </Text>
+        )}
+      >
+        {notifRows.map(({ key, label }) => {
+          const on = !!profile?.[key];
+          return (
+            <Row
+              key={key}
+              label={label(c)}
+              trailing={
+                <Switch
+                  accessibilityLabel={label(c)}
+                  value={on}
+                  onValueChange={v => toggle(key, v)}
+                  trackColor={{ false: 'rgba(255,255,255,0.16)', true: color.text }}
+                  thumbColor={on ? color.ink : '#d9d4cc'}
+                />
+              }
+            />
+          );
+        })}
       </Group>
 
       <Group title={c.about}>

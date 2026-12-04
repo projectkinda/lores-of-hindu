@@ -117,15 +117,79 @@ export function useHistory() {
   });
 }
 
+export type NotifPrefs = { notif_new_episodes: boolean; notif_daily_verse: boolean; notif_resume: boolean; notif_request_ready: boolean };
+export type NotifKey = keyof NotifPrefs;
+const NO_NOTIFS: NotifPrefs = { notif_new_episodes: false, notif_daily_verse: false, notif_resume: false, notif_request_ready: false };
+
 export function useProfile() {
   return useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
       await ensureSession();
-      const { data, error } = await supabase.from('profiles').select('streak_count, best_streak, language').maybeSingle();
+      const { data, error } = await supabase.from('profiles')
+        .select('streak_count, best_streak, language, notif_new_episodes, notif_daily_verse, notif_resume, notif_request_ready')
+        .maybeSingle();
       if (error) throw error;
-      return data ?? { streak_count: 0, best_streak: 0, language: 'en' };
+      return data ?? { streak_count: 0, best_streak: 0, language: 'en', ...NO_NOTIFS };
     },
+  });
+}
+
+/**
+ * Sets one notification flag. The cached profile changes at once; on failure it is rolled back.
+ * set_notification_prefs leaves any argument passed as null unchanged.
+ */
+export function useSetNotifPref() {
+  return useMutation({
+    mutationFn: ({ key, on }: { key: NotifKey; on: boolean }) => rpc<void>('set_notification_prefs', {
+      p_new_episodes: key === 'notif_new_episodes' ? on : null,
+      p_daily_verse: key === 'notif_daily_verse' ? on : null,
+      p_resume: key === 'notif_resume' ? on : null,
+      p_request_ready: key === 'notif_request_ready' ? on : null,
+    }),
+    onMutate: async ({ key, on }) => {
+      await queryClient.cancelQueries({ queryKey: ['profile'] });
+      const prev = queryClient.getQueryData<ProfileData>(['profile']);
+      if (prev) queryClient.setQueryData<ProfileData>(['profile'], { ...prev, [key]: on });
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => { if (ctx?.prev) queryClient.setQueryData(['profile'], ctx.prev); },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['profile'] }),
+  });
+}
+type ProfileData = NonNullable<ReturnType<typeof useProfile>['data']>;
+
+export type SaveRow = { storyId: string; savedAt: string };
+
+/** The user's saved stories, newest first (my_saves). */
+export function useSaves() {
+  return useQuery({
+    queryKey: ['saves'],
+    queryFn: async () => (await rpc<{ story_id: string; saved_at: string }[]>('my_saves'))
+      .map((r): SaveRow => ({ storyId: r.story_id, savedAt: r.saved_at })),
+  });
+}
+
+export function useIsSaved(storyId?: string) {
+  const { data } = useSaves();
+  return !!storyId && !!data?.some(r => r.storyId === storyId);
+}
+
+/** toggle_save with an optimistic update: the bookmark flips at once and rolls back if the call fails. */
+export function useToggleSave() {
+  return useMutation({
+    mutationFn: (storyId: string) => rpc<boolean>('toggle_save', { p_story_id: storyId }),
+    onMutate: async storyId => {
+      await queryClient.cancelQueries({ queryKey: ['saves'] });
+      const prev = queryClient.getQueryData<SaveRow[]>(['saves']) ?? [];
+      const saved = prev.some(r => r.storyId === storyId);
+      queryClient.setQueryData<SaveRow[]>(['saves'], saved
+        ? prev.filter(r => r.storyId !== storyId)
+        : [{ storyId, savedAt: new Date().toISOString() }, ...prev]);
+      return { prev };
+    },
+    onError: (_e, _id, ctx) => { if (ctx) queryClient.setQueryData(['saves'], ctx.prev); },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['saves'] }),
   });
 }
 

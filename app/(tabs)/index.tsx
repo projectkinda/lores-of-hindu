@@ -1,12 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { BookmarkSimple, Play } from 'phosphor-react-native';
+import { Play } from 'phosphor-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorCard } from '@/components/ErrorCard';
+import { SaveButton } from '@/components/SaveButton';
 import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '@/components/TabBar';
 import { Art } from '@/components/ui/Art';
 import { Glass } from '@/components/ui/Glass';
@@ -96,9 +97,7 @@ export default function Home() {
                 <Play size={18} weight="fill" color={color.ink} />
                 <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>{c.listen} <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}>{c.min(hero.minutes)}</Text></Text>
               </PressableScale>
-              <Pressable accessibilityRole="button" accessibilityLabel={c.save} hitSlop={4}>
-                <Glass blur={false} style={[s.gbtnRound, { width: 50, height: 50 }]}><BookmarkSimple size={20} weight="bold" color={color.text} /></Glass>
-              </Pressable>
+              <SaveButton storyId={hero.id} size={50} />
             </View>
           </View>
         </View>

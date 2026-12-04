@@ -22,7 +22,7 @@ export function ScreenHeader({ title }: { title: string }) {
 }
 
 /** Titled card of rows, separated by hairlines. */
-export function Group({ title, children }: { title?: string; children: ReactNode }) {
+export function Group({ title, footer, children }: { title?: string; footer?: ReactNode; children: ReactNode }) {
   const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View style={{ marginBottom: 28 }}>
@@ -32,6 +32,7 @@ export function Group({ title, children }: { title?: string; children: ReactNode
           <View key={i} style={i > 0 && s.sep}>{row}</View>
         ))}
       </View>
+      {footer && <View style={s.footer}>{footer}</View>}
     </View>
   );
 }
@@ -73,6 +74,7 @@ const s = StyleSheet.create({
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.s1, alignItems: 'center', justifyContent: 'center', marginLeft: -4 },
   groupTitle: { fontSize: 15, color: color.dim, marginBottom: 10, marginLeft: 4 },
   card: { backgroundColor: color.s1, borderRadius: radius.md, overflow: 'hidden' },
+  footer: { paddingHorizontal: 4, paddingTop: 10 },
   sep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair },
   row: { minHeight: 56, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
   empty: { paddingVertical: 64, paddingHorizontal: 16, alignItems: 'center', gap: 8 },
