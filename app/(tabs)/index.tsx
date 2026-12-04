@@ -14,7 +14,7 @@ import { DiyaFill, SageDetail, Sun } from '@/components/ui/icons';
 import { HRow, Poster, SectionHeader, ScrimBottom, StoryCard } from '@/components/ui/Parts';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Area, Feeling, Story } from '@/data/stories';
-import { useJoinSageWaitlist, useProfile, useStories } from '@/lib/api';
+import { useHomeLayout, useJoinSageWaitlist, useProfile, useStories } from '@/lib/api';
 import { useAppStore } from '@/store/useAppStore';
 import { color, font, gutter, radius, type } from '@/theme';
 
@@ -34,6 +34,10 @@ export default function Home() {
   const { data: stories, isLoading, isError, refetch } = useStories();
   const { language, cycleLanguage, isNewUser, toggleHomeState, setFilters } = useAppStore();
   const { data: profile } = useProfile();
+  // Section titles come from home_layout_for (translated server-side); the rows themselves stay fixed.
+  const { data: layout, isLoading: layoutLoading } = useHomeLayout();
+  const sectionTitle = (kind: string, match?: [string, string]) =>
+    layout?.find(x => x.kind === kind && (!match || x.config?.[match[0]] === match[1]))?.title ?? undefined;
   const streak = profile?.streak_count ?? 0;
   const joinSage = useJoinSageWaitlist();
   const [joined, setJoined] = useState(false);
@@ -43,7 +47,7 @@ export default function Home() {
   // iOS-style scroll edge: fade content under the status bar once the hero has scrolled past.
   const edgeStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [380, 420], [0, 1], Extrapolation.CLAMP) }));
 
-  if (isLoading) return <View style={s.center}><ActivityIndicator color={color.text} /></View>;
+  if (isLoading || layoutLoading) return <View style={s.center}><ActivityIndicator color={color.text} /></View>;
   if (isError || !stories) return <View style={[s.center, { paddingTop: insets.top }]}><ErrorCard retry={refetch} /></View>;
 
   const browse = (area: Area | null, feeling: Feeling | null) => { setFilters(area, feeling); router.push('/browse'); };
@@ -107,12 +111,12 @@ export default function Home() {
         <View style={{ paddingTop: 32, gap: 36 }}>
           {SITUATIONS.map(r => (
             <View key={r.key}>
-              <SectionHeader title={r.title} onPress={() => browse(null, r.key)} />
+              <SectionHeader title={sectionTitle('feeling_row', ['feeling', r.key]) ?? r.title} onPress={() => browse(null, r.key)} />
               <HRow data={stories.filter(x => x.feelings.includes(r.key))} width={272} render={x => <StoryCard story={x} onPress={() => goStory(x)} />} />
             </View>
           ))}
           <View>
-            <SectionHeader title="What's it about" onPress={() => browse(null, null)} />
+            <SectionHeader title={sectionTitle('areas') ?? "What's it about"} onPress={() => browse(null, null)} />
             <HRow data={areas} width={148} render={a => <AreaTile area={a} count={stories.filter(x => x.areas.includes(a)).length} index={AREAS.indexOf(a)} onPress={() => browse(a, null)} />} />
           </View>
           {seasons.map(se => (
@@ -137,7 +141,7 @@ export default function Home() {
             </View>
             <View style={s.sageBody}>
               <Text style={[type.kicker, { color: color.dim }]}>Coming soon</Text>
-              <Text style={[type.section, { color: color.text, letterSpacing: -0.4 }]}>Ask the Sage</Text>
+              <Text style={[type.section, { color: color.text, letterSpacing: -0.4 }]}>{sectionTitle('sage_teaser') ?? 'Ask the Sage'}</Text>
               <Text style={[font('400'), { fontSize: 15, lineHeight: 22, color: color.dim }]}>Bring your own question. Get an answer from the texts, with the verse it comes from.</Text>
               {joined
                 ? <Text style={[s.pillText, { color: color.dim, marginTop: 12, height: 44, lineHeight: 44 }]}>We'll let you know</Text>
