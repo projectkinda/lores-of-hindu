@@ -1,7 +1,7 @@
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import * as Haptics from 'expo-haptics';
 import { ReactElement, useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { LayoutChangeEvent, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated';
@@ -16,7 +16,6 @@ export const TAB_BAR_BOTTOM = 28;
 
 const ITEM_HEIGHT = 52;
 const DIM = 0.56; // inactive icon + label (same as color.dim)
-const SOON_DIMMED = `rgba(245,242,237,${0.36 / DIM})`; // color.faint under a DIM-opacity label
 // Critically damped (dampingRatio 1): glides in ~220 ms with no overshoot wobble.
 const GLIDE = { duration: 220, dampingRatio: 1, reduceMotion: ReduceMotion.Never } as const;
 const FADE = { duration: 220, reduceMotion: ReduceMotion.Never } as const;
@@ -41,7 +40,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const still = useReducedMotion();
 
   // Item frames inside the bar, measured once laid out. The pill is a single absolute view that
-  // glides to the focused item. Its width animates (Sage · Soon is wider than the rest) rather than
+  // glides to the focused item. Its width animates (items size to their labels) rather than
   // a scaleX: a fully rounded view under a fractional scaleX shows a hairline seam across its middle
   // on Android, and the stretch also turns its round ends into ovals.
   // Measurements stay in refs: a shared value written from JS is not readable back on JS in the same tick.
@@ -100,7 +99,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                 still={still}
                 Icon={icons[route.name]}
                 label={label}
-                soon={route.name === 'sage' ? c.soon : undefined}
               />
             </Pressable>
           );
@@ -110,9 +108,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   );
 }
 
-function TabContent({ focused, still, Icon, label, soon }: {
+function TabContent({ focused, still, Icon, label }: {
   focused: boolean; still: boolean;
-  Icon?: (p: { c: string }) => ReactElement; label: string; soon?: string;
+  Icon?: (p: { c: string }) => ReactElement; label: string;
 }) {
   const on = useSharedValue(focused ? 1 : DIM);
   const scale = useSharedValue(1);
@@ -134,8 +132,6 @@ function TabContent({ focused, still, Icon, label, soon }: {
       <Animated.View style={iconStyle}>{Icon && <Icon c={color.text} />}</Animated.View>
       <Animated.Text style={[type.tabLabel, { color: color.text }, labelStyle]} numberOfLines={1}>
         {label}
-        {/* The label fades as a whole, so pre-divide the faint alpha (0.36) by the dim opacity to keep it at 0.36 at rest. */}
-        {soon && <Text style={{ color: focused ? color.faint : SOON_DIMMED, fontWeight: '500' }}> · {soon}</Text>}
       </Animated.Text>
     </>
   );
