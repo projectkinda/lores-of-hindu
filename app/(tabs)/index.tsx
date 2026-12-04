@@ -14,23 +14,19 @@ import { DiyaFill, SageDetail, Sun } from '@/components/ui/icons';
 import { HRow, Poster, SectionHeader, ScrimBottom, StoryCard } from '@/components/ui/Parts';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Area, Feeling, Story } from '@/data/stories';
+import { areaKeys as AREAS, useCopy } from '@/i18n';
 import { useHomeLayout, useJoinSageWaitlist, useProfile, useStories } from '@/lib/api';
 import { useAppStore } from '@/store/useAppStore';
 import { color, font, gutter, radius, type } from '@/theme';
 
-const AREA_LABEL: Record<Area, string> = { work: 'Work', love: 'Love', family: 'Family', money: 'Money', health: 'Health' };
-const AREAS = Object.keys(AREA_LABEL) as Area[];
-const SITUATIONS: { key: Feeling; title: string }[] = [
-  { key: 'stuck', title: 'Feeling stuck' },
-  { key: 'unfair', title: 'Treated unfairly' },
-  { key: 'anxious', title: 'Anxious about results' },
-];
+const SITUATIONS: Feeling[] = ['stuck', 'unfair', 'anxious'];
 const HERO_HEIGHT = 540;
 
 const goStory = (s: Story) => router.push(`/story/${s.id}`);
 
 export default function Home() {
   const insets = useSafeAreaInsets();
+  const c = useCopy();
   const { data: stories, isLoading, isError, refetch } = useStories();
   const { language, cycleLanguage, isNewUser, toggleHomeState, setFilters } = useAppStore();
   const { data: profile } = useProfile();
@@ -53,8 +49,8 @@ export default function Home() {
   const browse = (area: Area | null, feeling: Feeling | null) => { setFilters(area, feeling); router.push('/browse'); };
   if (stories.length === 0) return <View style={[s.center, { paddingTop: insets.top }]}><ErrorCard retry={refetch} /></View>;
   const hero = isNewUser ? stories[0] : (stories[1] ?? stories[0]);
-  const kicker = isNewUser ? `Start here · Episode ${hero.episode}` : `Featured · ${hero.seasonTitle}, Episode ${hero.episode}`;
-  const hook = hero.hook ?? "For when you're stuck and can't decide. Then, what the Gita says.";
+  const kicker = isNewUser ? c.startHere(hero.episode) : c.featured(hero.seasonTitle, hero.episode);
+  const hook = hero.hook ?? c.heroHookFallback;
   const areas = AREAS.filter(a => stories.some(x => x.areas.includes(a)));
   const seasons = [...new Set(stories.map(x => x.season))].map(slug => {
     const eps = stories.filter(x => x.season === slug);
@@ -75,15 +71,15 @@ export default function Home() {
             style={StyleSheet.absoluteFill}
           />
           <View style={[s.topbar, { top: insets.top + 4 }]}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Profile" hitSlop={4}>
+            <Pressable accessibilityRole="button" accessibilityLabel={c.profile} hitSlop={4}>
               <Glass style={s.gbtnRound}><User size={20} weight="bold" color={color.text} /></Glass>
             </Pressable>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Change language" onPress={cycleLanguage} hitSlop={4}>
+              <Pressable accessibilityRole="button" accessibilityLabel={c.changeLanguage} onPress={cycleLanguage} hitSlop={4}>
                 <Glass style={s.gbtn}><Text style={[s.gbtnText, language === 'हि' && { fontFamily: 'NotoSansDevanagari_600SemiBold' }]}>{language}</Text></Glass>
               </Pressable>
               {/* Not tappable; long-press is a hidden dev toggle for New user / In progress. */}
-              <Pressable accessible accessibilityLabel={`${streak} day streak`} onLongPress={__DEV__ ? toggleHomeState : undefined}>
+              <Pressable accessible accessibilityLabel={c.streak(streak)} onLongPress={__DEV__ ? toggleHomeState : undefined}>
                 <Glass style={s.gbtn}>
                   <DiyaFill width={18} height={18} color={color.accent} />
                   <Text style={s.gbtnText}>{streak}</Text>
@@ -96,11 +92,11 @@ export default function Home() {
             <Text style={[type.heroTitle, { color: color.text }]}>{hero.title}</Text>
             <Text style={[type.body, { color: 'rgba(245,242,237,0.72)', maxWidth: 320, lineHeight: 23 }]}>{hook}</Text>
             <View style={s.actions}>
-              <PressableScale accessibilityRole="button" accessibilityLabel={`Listen, ${hero.minutes} minutes`} onPress={() => goStory(hero)} style={s.play}>
+              <PressableScale accessibilityRole="button" accessibilityLabel={`${c.listen}, ${c.minutesA11y(hero.minutes)}`} onPress={() => goStory(hero)} style={s.play}>
                 <Play size={18} weight="fill" color={color.ink} />
-                <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>Listen <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}>{hero.minutes} min</Text></Text>
+                <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>{c.listen} <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}>{c.min(hero.minutes)}</Text></Text>
               </PressableScale>
-              <Pressable accessibilityRole="button" accessibilityLabel="Save" hitSlop={4}>
+              <Pressable accessibilityRole="button" accessibilityLabel={c.save} hitSlop={4}>
                 <Glass style={[s.gbtnRound, { width: 50, height: 50 }]}><BookmarkSimple size={20} weight="bold" color={color.text} /></Glass>
               </Pressable>
             </View>
@@ -109,14 +105,14 @@ export default function Home() {
 
         {/* CONTENT */}
         <View style={{ paddingTop: 32, gap: 36 }}>
-          {SITUATIONS.map(r => (
-            <View key={r.key}>
-              <SectionHeader title={sectionTitle('feeling_row', ['feeling', r.key]) ?? r.title} onPress={() => browse(null, r.key)} />
-              <HRow data={stories.filter(x => x.feelings.includes(r.key))} width={272} render={x => <StoryCard story={x} onPress={() => goStory(x)} />} />
+          {SITUATIONS.map(f => (
+            <View key={f}>
+              <SectionHeader title={sectionTitle('feeling_row', ['feeling', f]) ?? c.feelingRows[f] ?? c.feelings[f]} onPress={() => browse(null, f)} />
+              <HRow data={stories.filter(x => x.feelings.includes(f))} width={272} render={x => <StoryCard story={x} onPress={() => goStory(x)} />} />
             </View>
           ))}
           <View>
-            <SectionHeader title={sectionTitle('areas') ?? "What's it about"} onPress={() => browse(null, null)} />
+            <SectionHeader title={sectionTitle('areas') ?? c.whatsItAbout} onPress={() => browse(null, null)} />
             <HRow data={areas} width={148} render={a => <AreaTile area={a} count={stories.filter(x => x.areas.includes(a)).length} index={AREAS.indexOf(a)} onPress={() => browse(a, null)} />} />
           </View>
           {seasons.map(se => (
@@ -140,13 +136,13 @@ export default function Home() {
               <SageDetail width={112} height={112} color={color.text} />
             </View>
             <View style={s.sageBody}>
-              <Text style={[type.kicker, { color: color.dim }]}>Coming soon</Text>
-              <Text style={[type.section, { color: color.text, letterSpacing: -0.4 }]}>{sectionTitle('sage_teaser') ?? 'Ask the Sage'}</Text>
-              <Text style={[font('400'), { fontSize: 15, lineHeight: 22, color: color.dim }]}>Bring your own question. Get an answer from the texts, with the verse it comes from.</Text>
+              <Text style={[type.kicker, { color: color.dim }]}>{c.comingSoon}</Text>
+              <Text style={[type.section, { color: color.text, letterSpacing: -0.4 }]}>{sectionTitle('sage_teaser') ?? c.askSage}</Text>
+              <Text style={[font('400'), { fontSize: 15, lineHeight: 22, color: color.dim }]}>{c.sageBody}</Text>
               {joined
-                ? <Text style={[s.pillText, { color: color.dim, marginTop: 12, height: 44, lineHeight: 44 }]}>We'll let you know</Text>
+                ? <Text style={[s.pillText, { color: color.dim, marginTop: 12, height: 44, lineHeight: 44 }]}>{c.notified}</Text>
                 : <PressableScale accessibilityRole="button" disabled={joinSage.isPending} onPress={() => joinSage.mutate(undefined, { onSuccess: () => setJoined(true) })} style={s.pill}>
-                    <Text style={s.pillText}>Notify me</Text>
+                    <Text style={s.pillText}>{c.notifyMe}</Text>
                   </PressableScale>}
             </View>
           </View>
@@ -161,13 +157,14 @@ export default function Home() {
 }
 
 function AreaTile({ area, count, index, onPress }: { area: Area; count: number; index: number; onPress: () => void }) {
+  const c = useCopy();
   return (
-    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${AREA_LABEL[area]}, ${count} ${count === 1 ? 'story' : 'stories'}`} style={{ width: 148, height: 104, borderRadius: radius.md, overflow: 'hidden' }}>
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${c.areas[area]}, ${c.stories(count)}`} style={{ width: 148, height: 104, borderRadius: radius.md, overflow: 'hidden' }}>
       <Art sceneIndex={index + 7} motif="" style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}><ScrimBottom from={0.3} to={0.7} /></View>
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: 10 }}>
-        <Text style={[font('700'), { fontSize: 17, lineHeight: 20, color: color.text, letterSpacing: -0.2 }]}>{AREA_LABEL[area]}</Text>
-        <Text style={[type.meta, { fontSize: 13, color: 'rgba(245,242,237,0.72)' }]}>{count} {count === 1 ? 'story' : 'stories'}</Text>
+        <Text style={[font('700'), { fontSize: 17, lineHeight: 20, color: color.text, letterSpacing: -0.2 }]}>{c.areas[area]}</Text>
+        <Text style={[type.meta, { fontSize: 13, color: 'rgba(245,242,237,0.72)' }]}>{c.stories(count)}</Text>
       </View>
     </PressableScale>
   );

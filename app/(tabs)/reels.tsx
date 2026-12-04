@@ -13,7 +13,7 @@ import { Art } from '@/components/ui/Art';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Story } from '@/data/stories';
 import { Reel as ReelItem, useReels, useStories } from '@/lib/api';
-import { areaLabels, copy, feelingLabels } from '@/i18n';
+import { useCopy } from '@/i18n';
 import { color, font, gutter, type } from '@/theme';
 
 // A reel stays clean until the viewer has stayed on it this long.
@@ -21,6 +21,7 @@ import { color, font, gutter, type } from '@/theme';
 const REVEAL_MS = 30_000;
 
 export default function Reels() {
+  const copy = useCopy();
   const { data: reels, isPending, isFetching, refetch } = useReels();
   // Only used to dress a reel with its story's art, length and tags. The feed itself is reels_feed_for.
   const { data: stories } = useStories();
@@ -46,7 +47,7 @@ export default function Reels() {
       <View style={[s.screen, s.center, { paddingHorizontal: gutter }]}>
         <Text style={[type.section, { color: color.text, textAlign: 'center' }]}>{copy.reelsEmpty}</Text>
         <Text style={[type.body, { color: color.dim, textAlign: 'center', marginTop: 8 }]}>{copy.reelsEmptyBody}</Text>
-        <PressableScale accessibilityRole="button" disabled={isFetching} onPress={() => refetch()} style={[s.listen, { alignSelf: 'center' }]}>
+        <PressableScale accessibilityRole="button" accessibilityLabel={copy.retry} disabled={isFetching} onPress={() => refetch()} style={[s.listen, { alignSelf: 'center' }]}>
           <Text style={[font('700'), { fontSize: 16, color: color.ink, paddingLeft: 4 }]}>{copy.retry}</Text>
         </PressableScale>
       </View>
@@ -84,6 +85,7 @@ export default function Reels() {
 
 function Reel({ reel, story, index, height, active, focused, revealed, onReveal }: { reel: ReelItem; story?: Story; index: number; height: number; active: boolean; focused: boolean; revealed: boolean; onReveal: () => void }) {
   const insets = useSafeAreaInsets();
+  const c = useCopy();
   const progress = useSharedValue(revealed ? 1 : 0);
 
   // Fill the top bar over REVEAL_MS while this reel is on screen, then reveal the details.
@@ -102,10 +104,10 @@ function Reel({ reel, story, index, height, active, focused, revealed, onReveal 
 
   const isQuote = reel.kind === 'quote';
   const heading = isQuote ? reel.text : (reel.story_title ?? reel.text);
-  const gita = reel.gita && !reel.attribution?.includes(reel.gita) ? `Gita ${reel.gita}` : null;
+  const gita = reel.gita && !reel.attribution?.includes(reel.gita) ? c.gita(reel.gita) : null;
   const meta = (isQuote
     ? [reel.attribution, gita]
-    : [story && `${story.minutes} min`, reel.story_episode != null && `Episode ${reel.story_episode}`, gita, reel.attribution]
+    : [story && c.min(story.minutes), reel.story_episode != null && c.episode(reel.story_episode), gita, reel.attribution]
   ).filter(Boolean).join(' · ');
   const caption = !isQuote && heading !== reel.text ? reel.text : null;
   const storyId = reel.story_id;
@@ -122,15 +124,15 @@ function Reel({ reel, story, index, height, active, focused, revealed, onReveal 
       {/* top: one slim progress bar toward the reveal */}
       <View pointerEvents="none" style={[s.top, { top: insets.top + 10 }]}>
         <View style={s.track}><Animated.View style={[s.fillBar, barStyle]} /></View>
-        <Text style={[type.cardTitle, s.shadow, { color: color.text, marginTop: 12 }]}>Reels</Text>
+        <Text style={[type.cardTitle, s.shadow, { color: color.text, marginTop: 12 }]}>{c.reels}</Text>
       </View>
 
       {/* right rail */}
       <View style={[s.rail, { bottom }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Save ${heading}`} hitSlop={8} style={s.railBtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${c.save}: ${heading}`} hitSlop={8} style={s.railBtn}>
           <BookmarkSimple size={28} weight="bold" color={color.text} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Share ${heading}`} hitSlop={8} style={s.railBtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${c.share}: ${heading}`} hitSlop={8} style={s.railBtn}>
           <PaperPlaneTilt size={28} weight="bold" color={color.text} />
         </Pressable>
       </View>
@@ -146,15 +148,15 @@ function Reel({ reel, story, index, height, active, focused, revealed, onReveal 
           <Animated.View entering={FadeInDown.duration(400).reduceMotion(motion)}>
             {story && (
               <View style={[s.tags, { marginTop: 14 }]}>
-                {story.areas.slice(0, 2).map(a => <Tag key={a} label={areaLabels[a]} />)}
-                {story.feelings.slice(0, 1).map(f => <Tag key={f} label={feelingLabels[f]} />)}
+                {story.areas.slice(0, 2).map(a => <Tag key={a} label={c.areas[a]} />)}
+                {story.feelings.slice(0, 1).map(f => <Tag key={f} label={c.feelings[f]} />)}
               </View>
             )}
             {caption && <Text style={[type.body, { color: 'rgba(245,242,237,0.78)', marginTop: 10, maxWidth: 320 }]}>{caption}</Text>}
             {open && (
-              <PressableScale accessibilityRole="button" accessibilityLabel={`Listen to ${reel.story_title ?? heading}`} onPress={open} style={s.listen}>
+              <PressableScale accessibilityRole="button" accessibilityLabel={c.listenTo(reel.story_title ?? heading)} onPress={open} style={s.listen}>
                 <Play size={18} weight="fill" color={color.ink} />
-                <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>Listen{story && <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}> {story.minutes} min</Text>}</Text>
+                <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>{c.listen}{story && <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}> {c.min(story.minutes)}</Text>}</Text>
               </PressableScale>
             )}
           </Animated.View>
@@ -166,6 +168,7 @@ function Reel({ reel, story, index, height, active, focused, revealed, onReveal 
 
 /** Full-bleed looping video. Plays only while its reel is on screen and the tab is focused. */
 function Clip({ uri, playing }: { uri: string; playing: boolean }) {
+  const copy = useCopy();
   const player = useVideoPlayer(uri, p => { p.loop = true; });
   const { status } = useEvent(player, 'statusChange', { status: player.status });
   useEffect(() => {

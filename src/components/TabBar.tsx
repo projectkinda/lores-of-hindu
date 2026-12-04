@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass } from '@/components/ui/Glass';
 import { Grantham, Reels, Sage, Temple } from '@/components/ui/icons';
+import { useCopy } from '@/i18n';
 import { color, type } from '@/theme';
 
 export const TAB_BAR_HEIGHT = 64; // 52 item + 2 * 6 padding
@@ -15,10 +16,10 @@ const icons: Record<string, (p: { c: string }) => ReactElement> = {
   library: ({ c }) => <Grantham width={28} height={28} color={c} />,
   sage: ({ c }) => <Sage width={28} height={28} color={c} />,
 };
-const labels: Record<string, string> = { index: 'Home', reels: 'Reels', library: 'Library', sage: 'Sage' };
-
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const c = useCopy();
+  const labels: Record<string, string> = { index: c.tabHome, reels: c.tabReels, library: c.tabLibrary, sage: c.tabSage };
   const { width } = useWindowDimensions();
   const minWidth = width < 360 ? 66 : width < 400 ? 76 : 84;
   return (
@@ -33,7 +34,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               key={route.key}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
-              accessibilityLabel={route.name === 'sage' ? 'Sage, coming soon' : label}
+              accessibilityLabel={route.name === 'sage' ? c.sageTabA11y : label}
               onPress={() => {
                 const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !e.defaultPrevented) navigation.navigate(route.name, route.params);
@@ -43,7 +44,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               {/* opacity on the whole icon (not an rgba colour) so overlapping strokes don't darken */}
               <View style={{ opacity: focused ? 1 : 0.56 }}>{Icon && <Icon c={color.text} />}</View>
               <Text style={[type.tabLabel, { color: focused ? color.text : color.dim }]} numberOfLines={1}>
-                {label}{route.name === 'sage' && <Text style={{ color: color.faint, fontWeight: '500' }}> · Soon</Text>}
+                {label}{route.name === 'sage' && <Text style={{ color: color.faint, fontWeight: '500' }}> · {c.soon}</Text>}
               </Text>
             </Pressable>
           );

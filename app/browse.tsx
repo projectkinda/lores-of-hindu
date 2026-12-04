@@ -8,70 +8,70 @@ import { Art } from '@/components/ui/Art';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Area, Feeling } from '@/data/stories';
 import { useRequestStory, useStories } from '@/lib/api';
-import { areaLabels, feelingLabels } from '@/i18n';
+import { areaKeys, feelingKeys, useCopy } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { color, font, gutter, type } from '@/theme';
 
-const areaKeys = Object.keys(areaLabels) as Area[];
-const feelingKeys = Object.keys(feelingLabels) as Feeling[];
-
 export default function Browse() {
   const insets = useSafeAreaInsets();
+  const c = useCopy();
   const { area, feeling, setFilters } = useAppStore();
   const { data: stories = [], isError, refetch } = useStories();
   const request = useRequestStory();
   const [noted, setNoted] = useState<Set<string>>(new Set());
 
-  const label = [area && areaLabels[area], feeling && feelingLabels[feeling]].filter(Boolean).join(' + ');
+  const label = [area && c.areas[area], feeling && c.feelings[feeling]].filter(Boolean).join(' + ');
+  // "Noted" is remembered per filter, not per language.
+  const filterKey = `${area ?? ''}+${feeling ?? ''}`;
   const any = !!(area || feeling);
   const out = stories.filter(x => (!area || x.areas.includes(area)) && (!feeling || x.feelings.includes(feeling)));
   const has = (g: 'areas' | 'feelings', key: string) => stories.some(x => (x[g] as string[]).includes(key));
-  const done = noted.has(label);
+  const done = noted.has(filterKey);
 
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 120, paddingHorizontal: gutter }} showsVerticalScrollIndicator={false}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={s.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={c.back} onPress={() => router.back()} style={s.back}>
           <CaretLeft size={20} weight="bold" color={color.text} />
         </Pressable>
-        <Text style={[type.largeTitle, { color: color.text, marginTop: 16, marginBottom: 24 }]} accessibilityRole="header">Browse</Text>
+        <Text style={[type.largeTitle, { color: color.text, marginTop: 16, marginBottom: 24 }]} accessibilityRole="header">{c.browse}</Text>
 
-        <Group title="It's about">
-          {areaKeys.map(k => <Chip key={k} label={areaLabels[k]} selected={area === k} soon={!has('areas', k)} onPress={() => setFilters(area === k ? null : k, feeling)} />)}
+        <Group title={c.itsAbout}>
+          {areaKeys.map(k => <Chip key={k} label={c.areas[k]} soonLabel={c.soon} selected={area === k} soon={!has('areas', k)} onPress={() => setFilters(area === k ? null : k, feeling)} />)}
         </Group>
-        <Group title="It feels like">
-          {feelingKeys.map(k => <Chip key={k} label={feelingLabels[k]} selected={feeling === k} soon={!has('feelings', k)} onPress={() => setFilters(area, feeling === k ? null : k)} />)}
+        <Group title={c.feelsLike}>
+          {feelingKeys.map(k => <Chip key={k} label={c.feelings[k]} soonLabel={c.soon} selected={feeling === k} soon={!has('feelings', k)} onPress={() => setFilters(area, feeling === k ? null : k)} />)}
         </Group>
 
         <View style={s.rh}>
           <Text style={[font('700'), { fontSize: 20, letterSpacing: -0.4, color: color.text }]}>
-            {!any ? 'All stories' : out.length ? `${out.length} ${out.length === 1 ? 'story' : 'stories'}` : 'Nothing yet'}
+            {!any ? c.allStories : out.length ? c.stories(out.length) : c.nothingYet}
           </Text>
-          {any && <Pressable accessibilityRole="button" onPress={() => setFilters(null, null)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={[font('600'), { fontSize: 15, color: color.dim }]}>Clear</Text></Pressable>}
+          {any && <Pressable accessibilityRole="button" onPress={() => setFilters(null, null)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={[font('600'), { fontSize: 15, color: color.dim }]}>{c.clear}</Text></Pressable>}
         </View>
 
         {isError ? <ErrorCard retry={refetch} /> : out.length > 0 ? out.map((x, i) => (
-          <PressableScale key={x.id} onPress={() => router.push(`/story/${x.id}`)} accessibilityRole="button" accessibilityLabel={`${x.title}, ${x.minutes} minutes`} style={s.li}>
+          <PressableScale key={x.id} onPress={() => router.push(`/story/${x.id}`)} accessibilityRole="button" accessibilityLabel={`${x.title}, ${c.minutesA11y(x.minutes)}`} style={s.li}>
             <Art story={x} style={{ width: 64, height: 64, borderRadius: 14 }} />
             <View style={[s.tx, i === out.length - 1 && { borderBottomWidth: 0 }]}>
               <Text style={[type.cardTitle, { color: color.text }]} numberOfLines={2}>{x.title}</Text>
               <Text style={[type.meta, { color: color.dim, marginTop: 3 }]} numberOfLines={1}>
-                {x.minutes} min{x.free ? ' · Free' : ''} · {x.feelings.map(f => feelingLabels[f]).join(', ')}
+                {c.min(x.minutes)}{x.free ? ` · ${c.free}` : ''} · {x.feelings.map(f => c.feelings[f]).join(', ')}
               </Text>
             </View>
           </PressableScale>
         )) : !isError && (
           <View style={s.empty}>
-            <Text style={[type.section, { color: color.text }]}>Still writing this one</Text>
+            <Text style={[type.section, { color: color.text }]}>{c.stillWriting}</Text>
             <Text style={[font('400'), { fontSize: 15, lineHeight: 22, color: color.dim, textAlign: 'center', maxWidth: 280 }]}>
-              Stories for {label.toLowerCase()} are on the way. Tell us you want it and we'll make it sooner.
+              {c.demandBody(label)}
             </Text>
             <PressableScale
               accessibilityRole="button" disabled={done || request.isPending}
-              onPress={() => request.mutate({ area, feeling }, { onSuccess: () => setNoted(new Set(noted).add(label)) })}
+              onPress={() => request.mutate({ area, feeling }, { onSuccess: () => setNoted(new Set(noted).add(filterKey)) })}
               style={[s.pill, { marginTop: 12 }]}
             >
-              <Text style={[font('600'), { fontSize: 15, color: done ? color.dim : color.text }]}>{done ? 'Noted. Thank you' : 'I want this'}</Text>
+              <Text style={[font('600'), { fontSize: 15, color: done ? color.dim : color.text }]}>{done ? c.demandNoted : c.wantThis}</Text>
             </PressableScale>
           </View>
         )}
@@ -89,13 +89,13 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function Chip({ label, selected, soon, onPress }: { label: string; selected: boolean; soon: boolean; onPress: () => void }) {
+function Chip({ label, soonLabel, selected, soon, onPress }: { label: string; soonLabel: string; selected: boolean; soon: boolean; onPress: () => void }) {
   const bg = selected ? (soon ? color.s2 : color.text) : color.s1;
   const fg = selected ? (soon ? color.text : color.ink) : soon ? color.faint : color.text;
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={[s.chip, { backgroundColor: bg }]}>
       <Text style={[font('600'), { fontSize: 15, color: fg }]}>{label}</Text>
-      {soon && <Text style={[font('500'), { fontSize: 12, color: selected ? color.dim : color.faint }]}>Soon</Text>}
+      {soon && <Text style={[font('500'), { fontSize: 12, color: selected ? color.dim : color.faint }]}>{soonLabel}</Text>}
     </Pressable>
   );
 }

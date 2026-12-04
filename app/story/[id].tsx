@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CaretLeft } from 'phosphor-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { copy } from '@/i18n';
+import { useCopy } from '@/i18n';
 import { useStory } from '@/lib/api';
 import { color, type } from '@/theme';
 
@@ -10,6 +10,7 @@ import { color, type } from '@/theme';
 export default function StoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const copy = useCopy();
   const { data } = useStory(id);
   return (
     <View style={[s.wrap, { paddingTop: insets.top + 8 }]}>
@@ -17,7 +18,7 @@ export default function StoryScreen() {
         <CaretLeft size={20} weight="bold" color={color.text} />
       </Pressable>
       <View style={s.center}>
-        <Text style={[type.heroTitle, { color: color.text, textAlign: 'center' }]}>{data?.title ?? 'Story'}</Text>
+        <Text style={[type.heroTitle, { color: color.text, textAlign: 'center' }]}>{data?.title ?? copy.story}</Text>
         <Text style={[type.body, { color: color.dim, textAlign: 'center', marginTop: 10 }]}>{copy.playerPlaceholder}</Text>
       </View>
     </View>

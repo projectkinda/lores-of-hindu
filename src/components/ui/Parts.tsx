@@ -2,6 +2,7 @@ import { CaretRight } from 'phosphor-react-native';
 import { ReactNode } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Story } from '@/data/stories';
+import { useCopy } from '@/i18n';
 import { color, font, gutter, radius, type } from '@/theme';
 import { Art } from './Art';
 import { Glass } from './Glass';
@@ -9,8 +10,9 @@ import { Library } from './icons';
 import { PressableScale } from './PressableScale';
 
 export function FreeTag() {
+  const c = useCopy();
   return (
-    <Glass style={s.tag}><Text style={[type.tag, { color: color.text }]}>Free</Text></Glass>
+    <Glass style={s.tag}><Text style={[type.tag, { color: color.text }]}>{c.free}</Text></Glass>
   );
 }
 
@@ -48,8 +50,9 @@ export function HRow<T>({ data, width, render }: { data: T[]; width: number; ren
 
 /** Landscape card used by the situation rows. */
 export function StoryCard({ story, onPress }: { story: Story; onPress: () => void }) {
+  const c = useCopy();
   return (
-    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${story.title}, ${story.minutes} minutes`} style={{ width: 272, gap: 12 }}>
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${story.title}, ${c.minutesA11y(story.minutes)}`} style={{ width: 272, gap: 12 }}>
       <View>
         <Art story={story} style={{ height: 176, borderRadius: radius.md }} />
         {story.free && <FreeTag />}
@@ -57,10 +60,10 @@ export function StoryCard({ story, onPress }: { story: Story; onPress: () => voi
       <View>
         <Text style={[type.cardTitle, { color: color.text }]} numberOfLines={2}>{story.title}</Text>
         <View style={s.metaRow}>
-          <Text style={[type.meta, { color: color.dim }]}>{story.minutes} min{story.gita ? ' ·' : ''}</Text>
+          <Text style={[type.meta, { color: color.dim }]}>{c.min(story.minutes)}{story.gita ? ' ·' : ''}</Text>
           {story.gita && <>
             <View style={{ opacity: 0.56 }}><Library width={18} height={18} color={color.text} /></View>
-            <Text style={[type.meta, { color: color.dim }]}>Gita {story.gita}</Text>
+            <Text style={[type.meta, { color: color.dim }]}>{c.gita(story.gita)}</Text>
           </>}
         </View>
       </View>
@@ -70,15 +73,16 @@ export function StoryCard({ story, onPress }: { story: Story; onPress: () => voi
 
 /** Portrait poster used by the season rows. */
 export function Poster({ story, onPress }: { story: Story; onPress: () => void }) {
+  const c = useCopy();
   return (
-    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${story.title}, episode ${story.episode}, ${story.minutes} minutes`} style={{ width: 156, height: 228, borderRadius: radius.md, overflow: 'hidden' }}>
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${story.title}, ${c.episode(story.episode)}, ${c.minutesA11y(story.minutes)}`} style={{ width: 156, height: 228, borderRadius: radius.md, overflow: 'hidden' }}>
       <Art story={story} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'transparent' }]} pointerEvents="none">
         <ScrimBottom />
       </View>
       {story.free && <FreeTag />}
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
-        <Text style={[type.tag, { color: 'rgba(245,242,237,0.66)', letterSpacing: 0.2 }]}>Ep {story.episode} · {story.minutes} min</Text>
+        <Text style={[type.tag, { color: 'rgba(245,242,237,0.66)', letterSpacing: 0.2 }]}>{c.ep(story.episode)} · {c.min(story.minutes)}</Text>
         <Text style={[font('600'), { color: color.text, fontSize: 16, lineHeight: 20, letterSpacing: -0.1, marginTop: 2 }]} numberOfLines={3}>{story.title}</Text>
       </View>
     </PressableScale>
