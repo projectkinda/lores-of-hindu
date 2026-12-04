@@ -57,9 +57,11 @@ export function StoryCard({ story, onPress }: { story: Story; onPress: () => voi
       <View>
         <Text style={[type.cardTitle, { color: color.text }]} numberOfLines={2}>{story.title}</Text>
         <View style={s.metaRow}>
-          <Text style={[type.meta, { color: color.dim }]}>{story.minutes} min ·</Text>
-          <View style={{ opacity: 0.56 }}><Library width={18} height={18} color={color.text} /></View>
-          <Text style={[type.meta, { color: color.dim }]}>Gita {story.gita}</Text>
+          <Text style={[type.meta, { color: color.dim }]}>{story.minutes} min{story.gita ? ' ·' : ''}</Text>
+          {story.gita && <>
+            <View style={{ opacity: 0.56 }}><Library width={18} height={18} color={color.text} /></View>
+            <Text style={[type.meta, { color: color.dim }]}>Gita {story.gita}</Text>
+          </>}
         </View>
       </View>
     </PressableScale>

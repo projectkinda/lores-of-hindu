@@ -8,7 +8,7 @@ export type Story = {
   seasonNumber: number;
   episode: number;
   part: number;          // alias of episode, kept for older components
-  gita: string;          // "2.7" = chapter 2, verse 7
+  gita?: string;         // "2.7" = chapter 2, verse 7; most episodes have none yet
   free: boolean; hasChoice: boolean; areas: Area[]; feelings: Feeling[];
   artUrl?: string;       // null until art is uploaded: a tonal placeholder scene is drawn
 };

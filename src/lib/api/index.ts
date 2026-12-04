@@ -24,7 +24,7 @@ async function rpc<T>(fn: keyof Database['public']['Functions'], args: Record<st
 const toStory = (r: FeedRow): Story => ({
   id: r.id, slug: r.slug, title: r.title, hook: r.hook ?? undefined, minutes: r.minutes,
   season: r.season, seasonTitle: r.season_title, seasonNumber: r.season_number,
-  episode: r.episode, part: r.episode, gita: r.gita, free: r.free, hasChoice: r.has_choice,
+  episode: r.episode, part: r.episode, gita: r.gita ?? undefined, free: r.free, hasChoice: r.has_choice,
   areas: r.areas as Area[], feelings: r.feelings as Feeling[], artUrl: r.art_url ?? undefined,
 });
 

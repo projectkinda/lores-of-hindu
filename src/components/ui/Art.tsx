@@ -7,7 +7,7 @@ import { Scene } from './Scene';
 
 /** Story art: real image when `artUrl` exists, otherwise a generated tonal scene. */
 export function Art({ story, sceneIndex, motif, style }: { story?: Story; sceneIndex?: number; motif?: ComponentProps<typeof Scene>['motif']; style?: StyleProp<ViewStyle> }) {
-  const idx = sceneIndex ?? (story ? Number(story.id) : 1);
+  const idx = sceneIndex ?? story?.episode ?? 1;
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: color.s1 }, style]}>
       {story?.artUrl

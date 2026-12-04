@@ -112,7 +112,7 @@ function Reel({ story, index, height, active, revealed, onReveal }: { story: Sto
       <Animated.View layout={LinearTransition.duration(300).reduceMotion(motion)} style={[s.info, { bottom }]}>
         <Text style={[font('700'), s.title, s.shadow]} numberOfLines={2}>{story.title}</Text>
         <Text style={[type.meta, s.shadow, { color: 'rgba(245,242,237,0.72)', marginTop: 4 }]}>
-          {story.minutes} min · Gita {story.gita}
+          {story.minutes} min{story.gita ? ` · Gita ${story.gita}` : ''}
         </Text>
 
         {revealed && (
