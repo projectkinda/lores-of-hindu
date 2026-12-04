@@ -40,29 +40,27 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   // Reduced motion: every change below is applied instantly instead of animated.
   const still = useReducedMotion();
 
-  // Item frames inside the bar, measured once laid out. The pill is a single view that only
-  // translates (and scales if items differ in width); it never animates layout.
+  // Item frames inside the bar, measured once laid out. The pill is a single absolute view that
+  // glides to the focused item. Its width animates (Sage · Soon is wider than the rest) rather than
+  // a scaleX: a fully rounded view under a fractional scaleX shows a hairline seam across its middle
+  // on Android, and the stretch also turns its round ends into ovals.
   // Measurements stay in refs: a shared value written from JS is not readable back on JS in the same tick.
   const slots = useRef<Slot[]>([]);
   const pillX = useSharedValue(0);
-  const pillScale = useSharedValue(1);
-  const [pillBase, setPillBase] = useState(0); // static width the pill is drawn at (first item's width)
-  const base = useRef(0);
+  const pillW = useSharedValue(0);
   const [measured, setMeasured] = useState(false);
 
   const placePill = (index: number, animate: boolean) => {
     const slot = slots.current[index];
-    if (!slot || !base.current) return;
-    const x = slot.x, k = slot.w / base.current;
-    if (animate && !still) { pillX.value = withSpring(x, GLIDE); pillScale.value = withSpring(k, GLIDE); }
-    else { pillX.value = x; pillScale.value = k; }
+    if (!slot) return;
+    if (animate && !still) { pillX.value = withSpring(slot.x, GLIDE); pillW.value = withSpring(slot.w, GLIDE); }
+    else { pillX.value = slot.x; pillW.value = slot.w; }
   };
 
   const onItemLayout = (i: number) => (e: LayoutChangeEvent) => {
     const { x, width: w } = e.nativeEvent.layout;
     slots.current[i] = { x, w };
-    if (i === 0) { base.current = w; setPillBase(w); }
-    if (slots.current.filter(Boolean).length === state.routes.length && base.current) {
+    if (slots.current.filter(Boolean).length === state.routes.length) {
       placePill(state.index, false); // first placement and any re-layout: no animation
       if (!measured) setMeasured(true);
     }
@@ -71,13 +69,14 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   useEffect(() => { placePill(state.index, true); }, [state.index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pillX.value }, { scaleX: pillScale.value }],
+    width: pillW.value,
+    transform: [{ translateX: pillX.value }],
   }));
 
   return (
     <View pointerEvents="box-none" style={[s.wrap, { bottom: insets.bottom + TAB_BAR_BOTTOM }]}>
       <Glass tint="rgba(28,27,26,0.8)" intensity={50} style={s.bar}>
-        <Animated.View pointerEvents="none" style={[s.pill, { width: pillBase, opacity: measured ? 1 : 0 }, pillStyle]} />
+        <Animated.View pointerEvents="none" style={[s.pill, { opacity: measured ? 1 : 0 }, pillStyle]} />
         {state.routes.map((route, i) => {
           const focused = state.index === i;
           const label = labels[route.name] ?? route.name;
@@ -149,6 +148,6 @@ const s = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 12 }, elevation: 12,
   },
   item: { height: ITEM_HEIGHT, paddingHorizontal: 10, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  pill: { position: 'absolute', left: 0, top: 6, height: ITEM_HEIGHT, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)', transformOrigin: 'left' },
+  pill: { position: 'absolute', left: 0, top: 6, height: ITEM_HEIGHT, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)' },
   itemOn: { backgroundColor: 'rgba(255,255,255,0.12)' },
 });
