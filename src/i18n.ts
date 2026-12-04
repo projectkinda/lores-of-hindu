@@ -44,6 +44,8 @@ const en = {
 
   // Library, story, mini player
   library: 'Library', libraryEmpty: 'Your library is waiting.',
+  libraryEmptyBody: 'Save a story or start listening, and it will show up here.',
+  continueListening: 'Continue listening', savedNone: 'No saved stories yet.', historyNone: "You haven't listened to anything yet.",
   story: 'Story', playerPlaceholder: 'The listening experience is coming next.',
   timeLeft: (time: string) => `${time} left`,
   continueA11y: (title: string) => `Continue ${title}`,
@@ -119,6 +121,8 @@ const hi: Copy = {
   wantThis: 'मुझे यह चाहिए', demandNoted: 'नोट कर लिया। धन्यवाद',
 
   library: 'संग्रह', libraryEmpty: 'आपका संग्रह अभी खाली है।',
+  libraryEmptyBody: 'कोई कहानी सहेजें या सुनना शुरू करें, वह यहाँ दिखेगी।',
+  continueListening: 'सुनना जारी रखें', savedNone: 'अभी कोई सहेजी कहानी नहीं है।', historyNone: 'आपने अभी कुछ नहीं सुना है।',
   story: 'कहानी', playerPlaceholder: 'सुनने की सुविधा जल्द आ रही है।',
   timeLeft: time => `${time} बाकी`,
   continueA11y: title => `${title} जारी रखें`,

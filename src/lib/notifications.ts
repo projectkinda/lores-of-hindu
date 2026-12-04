@@ -22,6 +22,11 @@ export async function ensureNotificationPermission(): Promise<boolean> {
   return (await N.requestPermissionsAsync()).granted;
 }
 
+/** Whether notifications are allowed right now. Never prompts. */
+export async function hasNotificationPermission(): Promise<boolean> {
+  return (await (await load()).getPermissionsAsync()).granted;
+}
+
 /**
  * Gets this phone's Expo push token and registers it for the signed-in user.
  * Needs an EAS project id and, on Android, Firebase (FCM) set up in the native build;

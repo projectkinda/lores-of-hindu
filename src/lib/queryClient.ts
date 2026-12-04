@@ -13,8 +13,8 @@ export const queryClient = new QueryClient({
 });
 
 // What Home needs to paint on relaunch. Not reels (shuffled per session), not audio (signed URLs expire).
-// Saves too, so bookmarks show their state at once.
-const PERSISTED = new Set(['stories', 'home-layout', 'profile', 'in-progress', 'saves']);
+// Saves and history too, so bookmarks and the Library tab show at once.
+const PERSISTED = new Set(['stories', 'home-layout', 'profile', 'in-progress', 'saves', 'history']);
 
 export const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'query-cache', throttleTime: 2000 });
 

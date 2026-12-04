@@ -2,11 +2,11 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {
-  ArrowUpRight, BookOpen, BookmarkSimple, ClockCounterClockwise, Envelope, FileText,
+  ArrowUpRight, BookOpen, Envelope, FileText,
   GoogleLogo, ShieldCheck, Trash, User,
 } from 'phosphor-react-native';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '@/components/TabBar';
 import { PressableScale } from '@/components/ui/PressableScale';
@@ -15,7 +15,7 @@ import { FEEDBACK_EMAIL, PRIVACY_URL, TERMS_URL } from '@/constants';
 import { useCopy, useType, type Copy } from '@/i18n';
 import { AuthError, deleteAccount, linkGoogle, signInWithGoogle, signOut, useAuthUser } from '@/lib/auth';
 import { type NotifKey, useProfile, useSetNotifPref } from '@/lib/api';
-import { ensureNotificationPermission, registerPushToken, unregisterPushToken } from '@/lib/notifications';
+import { ensureNotificationPermission, hasNotificationPermission, registerPushToken, unregisterPushToken } from '@/lib/notifications';
 import { color, font, gutter, radius, type } from '@/theme';
 
 const notifRows: { key: NotifKey; label: (c: Copy) => string }[] = [
@@ -39,6 +39,14 @@ export default function Profile() {
   const { data: profile } = useProfile();
   const setPref = useSetNotifPref();
   const [denied, setDenied] = useState(false);
+  // Clear the "turn them on in settings" hint once the user comes back having done it.
+  useEffect(() => {
+    if (!denied) return;
+    const sub = AppState.addEventListener('change', st => {
+      if (st === 'active') hasNotificationPermission().then(ok => { if (ok) setDenied(false); }).catch(() => {});
+    });
+    return () => sub.remove();
+  }, [denied]);
   const toggle = async (key: NotifKey, on: boolean) => {
     if (on) {
       // Prompts only if the app may still ask; never on opening the screen.
@@ -61,7 +69,7 @@ export default function Profile() {
     {
       text: c.deleteConfirm, style: 'destructive', onPress: async () => {
         setDeleting(true);
-        try { await deleteAccount(); }
+        try { await deleteAccount(); setDenied(false); router.navigate('/'); }
         catch { Alert.alert('', c.deleteError, [{ text: c.ok }]); }
         finally { setDeleting(false); }
       },
@@ -80,11 +88,6 @@ export default function Profile() {
       <Text style={[t.largeTitle, { color: color.text, marginBottom: 24 }]} accessibilityRole="header">{c.tabProfile}</Text>
 
       <Identity />
-
-      <Group title={c.library}>
-        <Row icon={<BookmarkSimple {...ICON} />} label={c.saved} onPress={() => router.push('/saved')} />
-        <Row icon={<ClockCounterClockwise {...ICON} />} label={c.history} onPress={() => router.push('/history')} />
-      </Group>
 
       <Group
         title={c.notifications}
