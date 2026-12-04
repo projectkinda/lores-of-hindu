@@ -6,7 +6,7 @@ import { type, typeHi, type TypeScale } from '@/theme';
 
 const en = {
   // Tab bar
-  tabHome: 'Home', tabReels: 'Reels', tabLibrary: 'Library', tabSage: 'Sage', soon: 'Soon',
+  tabHome: 'Home', tabReels: 'Reels', tabLibrary: 'Library', tabSage: 'Sage', tabProfile: 'Profile', soon: 'Soon',
   sageTabA11y: 'Sage, coming soon',
 
   // Shared
@@ -48,6 +48,35 @@ const en = {
   timeLeft: (time: string) => `${time} left`,
   continueA11y: (title: string) => `Continue ${title}`,
 
+  // Profile
+  guest: 'Guest', guestBody: 'Your progress is saved on this phone only.',
+  saveProgress: 'Save your progress', haveAccount: 'I already have an account',
+  haveAccountTitle: 'Sign in to your account?',
+  haveAccountBody: 'Progress you made as a guest on this phone will be lost.',
+  signedInAs: 'Signed in with Google', signOut: 'Sign out',
+  continue: 'Continue', cancel: 'Cancel', ok: 'OK',
+  signInError: "Couldn't sign in. Please try again.",
+  googleTaken: 'That Google account already has its own progress. To use it, tap "I already have an account".',
+  saved: 'Saved', history: 'History',
+  savedEmpty: 'Nothing saved yet', savedEmptyBody: 'Stories you save will show up here.',
+  historyEmpty: 'Nothing here yet', historyEmptyBody: 'Stories you listen to will show up here.',
+  finished: 'Finished',
+  notifications: 'Notifications',
+  notifNewEpisodes: 'New episodes', notifDailyVerse: 'Daily Gita verse',
+  notifPickUp: 'Pick up where you left off', notifRequestReady: 'Your requested story is ready',
+  notifOffTitle: 'Notifications are off', notifOffBody: 'Turn them on for this app in your phone settings.',
+  openSettings: 'Open settings',
+  about: 'About', aboutSources: 'About our sources', sendFeedback: 'Send feedback',
+  feedbackSubject: 'Feedback', privacy: 'Privacy policy', terms: 'Terms',
+  sourcesBody: [
+    'Placeholder. This page will say which editions of the Mahabharata and the Bhagavad Gita our stories are drawn from.',
+    'It will also explain how we retell each episode, what we leave out, and how every verse reference is checked against the text.',
+  ],
+  deleteAccount: 'Delete my account and data', deleteTitle: 'Delete your account?',
+  deleteBody: "This removes your account, your listening history and your saved stories. It can't be undone.",
+  deleteConfirm: 'Delete', deleteError: "We couldn't delete your account. Please try again later.",
+  version: (v: string) => `Version ${v}`,
+
   areas: { work: 'Work', love: 'Love', family: 'Family', money: 'Money', health: 'Health' } as Record<Area, string>,
   feelings: {
     stuck: 'Stuck', anxious: 'Anxious', unfair: 'Treated unfairly', grief: 'Grief',
@@ -57,7 +86,7 @@ const en = {
 export type Copy = typeof en;
 
 const hi: Copy = {
-  tabHome: 'होम', tabReels: 'रील्स', tabLibrary: 'संग्रह', tabSage: 'ऋषि', soon: 'जल्द',
+  tabHome: 'होम', tabReels: 'रील्स', tabLibrary: 'संग्रह', tabSage: 'ऋषि', tabProfile: 'प्रोफ़ाइल', soon: 'जल्द',
   sageTabA11y: 'ऋषि, जल्द आ रहा है',
 
   listen: 'सुनें', free: 'मुफ़्त', comingSoon: 'जल्द आ रहा है', save: 'सहेजें', share: 'शेयर करें',
@@ -93,6 +122,34 @@ const hi: Copy = {
   story: 'कहानी', playerPlaceholder: 'सुनने की सुविधा जल्द आ रही है।',
   timeLeft: time => `${time} बाकी`,
   continueA11y: title => `${title} जारी रखें`,
+
+  guest: 'मेहमान', guestBody: 'आपकी प्रगति सिर्फ़ इसी फ़ोन पर सहेजी है।',
+  saveProgress: 'अपनी प्रगति सहेजें', haveAccount: 'मेरा खाता पहले से है',
+  haveAccountTitle: 'अपने खाते में साइन इन करें?',
+  haveAccountBody: 'इस फ़ोन पर मेहमान के तौर पर की गई प्रगति मिट जाएगी।',
+  signedInAs: 'Google से साइन इन', signOut: 'साइन आउट',
+  continue: 'आगे बढ़ें', cancel: 'रद्द करें', ok: 'ठीक है',
+  signInError: 'साइन इन नहीं हो पाया। फिर से कोशिश करें।',
+  googleTaken: 'इस Google खाते की अपनी प्रगति पहले से है। उसे इस्तेमाल करने के लिए "मेरा खाता पहले से है" चुनें।',
+  saved: 'सहेजी हुई', history: 'इतिहास',
+  savedEmpty: 'अभी कुछ सहेजा नहीं है', savedEmptyBody: 'जो कहानियाँ आप सहेजेंगे, वे यहाँ दिखेंगी।',
+  historyEmpty: 'अभी यहाँ कुछ नहीं है', historyEmptyBody: 'जो कहानियाँ आप सुनेंगे, वे यहाँ दिखेंगी।',
+  finished: 'पूरी सुनी',
+  notifications: 'सूचनाएँ',
+  notifNewEpisodes: 'नए भाग', notifDailyVerse: 'रोज़ एक गीता श्लोक',
+  notifPickUp: 'जहाँ छोड़ा था, वहीं से सुनें', notifRequestReady: 'आपकी माँगी कहानी तैयार है',
+  notifOffTitle: 'सूचनाएँ बंद हैं', notifOffBody: 'फ़ोन की सेटिंग में इस ऐप के लिए सूचनाएँ चालू करें।',
+  openSettings: 'सेटिंग खोलें',
+  about: 'जानकारी', aboutSources: 'हमारे स्रोतों के बारे में', sendFeedback: 'सुझाव भेजें',
+  feedbackSubject: 'सुझाव', privacy: 'प्राइवेसी पॉलिसी', terms: 'नियम और शर्तें',
+  sourcesBody: [
+    'यह अस्थायी पाठ है। यहाँ बताया जाएगा कि हमारी कहानियाँ महाभारत और भगवद्गीता के किन संस्करणों से ली गई हैं।',
+    'यह भी कि हम हर भाग को कैसे दोबारा कहते हैं, क्या छोड़ते हैं, और हर श्लोक का संदर्भ मूल पाठ से कैसे जाँचा जाता है।',
+  ],
+  deleteAccount: 'मेरा खाता और डेटा मिटाएँ', deleteTitle: 'अपना खाता मिटाएँ?',
+  deleteBody: 'इससे आपका खाता, सुनने का इतिहास और सहेजी कहानियाँ हट जाएँगी। यह वापस नहीं हो सकता।',
+  deleteConfirm: 'मिटाएँ', deleteError: 'आपका खाता नहीं मिट पाया। थोड़ी देर बाद फिर कोशिश करें।',
+  version: v => `संस्करण ${v}`,
 
   areas: { work: 'काम', love: 'प्रेम', family: 'परिवार', money: 'पैसा', health: 'सेहत' },
   feelings: {

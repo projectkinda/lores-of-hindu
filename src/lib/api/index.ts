@@ -100,6 +100,23 @@ export function useInProgress() {
   });
 }
 
+export type HistoryRow = { storyId: string; positionSec: number; completed: boolean };
+
+/** Everything the user has started, most recent first (listening_progress). */
+export function useHistory() {
+  return useQuery({
+    queryKey: ['history'],
+    queryFn: async (): Promise<HistoryRow[]> => {
+      await ensureSession();
+      const { data, error } = await supabase.from('listening_progress')
+        .select('story_id, position_sec, completed_at')
+        .order('updated_at', { ascending: false }).limit(100);
+      if (error) throw error;
+      return data.map(r => ({ storyId: r.story_id, positionSec: r.position_sec, completed: !!r.completed_at }));
+    },
+  });
+}
+
 export function useProfile() {
   return useQuery({
     queryKey: ['profile'],
@@ -128,6 +145,7 @@ export function useJoinSageWaitlist() {
 export async function logListen(storyId: string, positionSec: number, completed: boolean): Promise<{ streak: number }> {
   const res = await rpc<{ streak: number }>('log_listen', { p_story_id: storyId, p_position_sec: Math.floor(positionSec), p_completed: completed });
   queryClient.invalidateQueries({ queryKey: ['in-progress'] });
+  queryClient.invalidateQueries({ queryKey: ['history'] });
   queryClient.invalidateQueries({ queryKey: ['profile'] });
   return res;
 }

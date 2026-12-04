@@ -24,6 +24,7 @@ export const color = {
   dim: 'rgba(245,242,237,0.56)',
   faint: 'rgba(245,242,237,0.36)',
   accent: '#e0a148', // ONLY: streak diya + mini-player progress
+  danger: '#ff7a6e', // ONLY: destructive actions (delete account)
   ink: '#111111',
 } as const;
 

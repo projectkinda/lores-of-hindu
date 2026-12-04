@@ -31,3 +31,8 @@ export function ensureSession(): Promise<void> {
   })().catch(e => { pending = null; throw e; });
   return pending;
 }
+
+/** Forget the cached result so the next ensureSession() checks again (after sign-out or account deletion). */
+export function resetSession() {
+  pending = null;
+}

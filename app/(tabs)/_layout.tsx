@@ -12,6 +12,7 @@ export default function TabLayout() {
       <Tabs.Screen name="reels" options={{ title: c.tabReels }} />
       <Tabs.Screen name="library" options={{ title: c.tabLibrary }} />
       <Tabs.Screen name="sage" options={{ title: c.tabSage }} />
+      <Tabs.Screen name="profile" options={{ title: c.tabProfile }} />
     </Tabs>
   );
 }
