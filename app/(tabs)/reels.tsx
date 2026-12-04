@@ -62,8 +62,8 @@ export default function Reels() {
           data={reels}
           keyExtractor={x => x.id}
           renderItem={({ item, index }) => (
-            <Reel reel={item} story={stories?.find(x => x.id === item.story_id)} index={index} height={viewportHeight}
-              active={index === activeIndex} focused={focused} revealed={revealed.has(item.id)} onReveal={() => reveal(item.id)} />
+            <Reel reel={item} story={stories?.find(x => x.id === item.story_id)} related={relatedStory(item, stories)} index={index} height={viewportHeight}
+              active={index === activeIndex} focused={focused} revealed={revealed.has(item.id)} onReveal={reveal} />
           )}
           extraData={[activeIndex, focused, revealed, stories]}
           pagingEnabled
@@ -84,21 +84,34 @@ export default function Reels() {
   );
 }
 
-function Reel({ reel, story, index, height, active, focused, revealed, onReveal }: { reel: ReelItem; story?: Story; index: number; height: number; active: boolean; focused: boolean; revealed: boolean; onReveal: () => void }) {
+/** A quote reel has no story of its own: its reveal leads to the episode that teaches the same Gita verse. */
+function relatedStory(reel: ReelItem, stories?: Story[]) {
+  if (reel.story_id || !reel.gita) return undefined;
+  return stories?.find(x => x.gita === reel.gita);
+}
+
+function Reel({ reel, story, related, index, height, active, focused, revealed, onReveal }: {
+  reel: ReelItem; story?: Story; related?: Story; index: number; height: number;
+  active: boolean; focused: boolean; revealed: boolean; onReveal: (id: string) => void;
+}) {
   const insets = useSafeAreaInsets();
   const c = useCopy();
   const t = useType();
   const progress = useSharedValue(revealed ? 1 : 0);
 
-  // Fill the top bar over REVEAL_MS while this reel is on screen, then reveal the details.
+  // Fill the top bar over REVEAL_MS while this reel is on screen (and the Reels tab is open), then reveal
+  // the details. Leaving, by swiping or switching tabs, starts the count over. onReveal must be stable:
+  // a new function each render would restart the count on every re-render of the list.
+  const seen = active && focused;
+  const id = reel.id;
   useEffect(() => {
     if (revealed) { progress.value = 1; return; }
-    if (!active) { cancelAnimation(progress); progress.value = 0; return; }
+    if (!seen) { cancelAnimation(progress); progress.value = 0; return; }
     progress.value = 0;
     progress.value = withTiming(1, { duration: REVEAL_MS, easing: Easing.linear });
-    const t = setTimeout(onReveal, REVEAL_MS);
+    const t = setTimeout(() => onReveal(id), REVEAL_MS);
     return () => { clearTimeout(t); cancelAnimation(progress); };
-  }, [active, revealed, onReveal, progress]);
+  }, [seen, revealed, id, onReveal, progress]);
 
   const barStyle = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
   const bottom = insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + 20; // sit above the floating tab bar
@@ -112,7 +125,9 @@ function Reel({ reel, story, index, height, active, focused, revealed, onReveal 
     : [story && c.min(story.minutes), reel.story_episode != null && c.episode(reel.story_episode), gita, reel.attribution]
   ).filter(Boolean).join(' · ');
   const caption = !isQuote && heading !== reel.text ? reel.text : null;
-  const storyId = reel.story_id;
+  // What the reveal offers: the reel's own story, or for a quote the episode on the same verse.
+  const about = story ?? related;
+  const storyId = reel.story_id ?? about?.id;
   const open = storyId ? () => router.push(`/story/${storyId}`) : undefined;
 
   return (
@@ -148,17 +163,17 @@ function Reel({ reel, story, index, height, active, focused, revealed, onReveal 
 
         {revealed && (
           <Animated.View entering={FadeInDown.duration(400).reduceMotion(motion)}>
-            {story && (
+            {about && (
               <View style={[s.tags, { marginTop: 14 }]}>
-                {story.areas.slice(0, 2).map(a => <Tag key={a} label={c.areas[a]} />)}
-                {story.feelings.slice(0, 1).map(f => <Tag key={f} label={c.feelings[f]} />)}
+                {about.areas.slice(0, 2).map(a => <Tag key={a} label={c.areas[a]} />)}
+                {about.feelings.slice(0, 1).map(f => <Tag key={f} label={c.feelings[f]} />)}
               </View>
             )}
             {caption && <Text style={[type.body, { color: 'rgba(245,242,237,0.78)', marginTop: 10, maxWidth: 320 }]}>{caption}</Text>}
             {open && (
-              <PressableScale accessibilityRole="button" accessibilityLabel={c.listenTo(reel.story_title ?? heading)} onPress={open} style={s.listen}>
+              <PressableScale accessibilityRole="button" accessibilityLabel={c.listenTo(reel.story_title ?? about?.title ?? heading)} onPress={open} style={s.listen}>
                 <Play size={18} weight="fill" color={color.ink} />
-                <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>{c.listen}{story && <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}> {c.min(story.minutes)}</Text>}</Text>
+                <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>{c.listen}{about && <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}> {c.min(about.minutes)}</Text>}</Text>
               </PressableScale>
             )}
           </Animated.View>
