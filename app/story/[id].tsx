@@ -19,7 +19,9 @@ export default function StoryScreen() {
         <CaretLeft size={20} weight="bold" color={color.text} />
       </Pressable>
       <View style={s.center}>
-        <Text style={[t.heroTitle, { color: color.text, textAlign: 'center' }]}>{data?.title ?? copy.story}</Text>
+        {/* Full width, not shrink-wrapped: Android measures a shrink-wrapped Devanagari title narrower than
+            it draws, so the last word wrapped into a line the box had no room for. */}
+        <Text style={[t.heroTitle, { color: color.text, textAlign: 'center', alignSelf: 'stretch' }]}>{data?.title ?? copy.story}</Text>
         <Text style={[type.body, { color: color.dim, textAlign: 'center', marginTop: 10 }]}>{copy.playerPlaceholder}</Text>
       </View>
     </View>

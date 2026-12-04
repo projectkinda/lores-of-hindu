@@ -63,7 +63,7 @@ export default function Browse() {
           </PressableScale>
         )) : !isError && (
           <View style={s.empty}>
-            <Text style={[t.section, { color: color.text }]}>{c.stillWriting}</Text>
+            <Text style={[t.section, { color: color.text, textAlign: 'center', alignSelf: 'stretch' }]}>{c.stillWriting}</Text>
             <Text style={[font('400'), { fontSize: 15, lineHeight: 22, color: color.dim, textAlign: 'center', maxWidth: 280 }]}>
               {c.demandBody(label)}
             </Text>
