@@ -16,4 +16,4 @@ emulator-*.png
 # supabase CLI cache
 supabase/.temp/
 .env
-.env.*
+.env.local

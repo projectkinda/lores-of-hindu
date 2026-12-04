@@ -20,6 +20,9 @@ export function MiniPlayer() {
   const { data: progress } = useInProgress();
   const { data: stories } = useStories();
   const story = stories?.find(x => x.id === progress?.storyId);
+  const total = (story?.minutes ?? 0) * 60;
+  const secondsLeft = Math.max(total - (progress?.positionSec ?? 0), 0);
+  const fraction = total ? Math.min((progress?.positionSec ?? 0) / total, 1) : 0;
 
   const onHome = pathname === '/';
   const onBrowse = pathname === '/browse';
@@ -34,10 +37,10 @@ export function MiniPlayer() {
           <Art story={story} style={s.thumb} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[type.cardTitle, { fontSize: 15, color: color.text }]} numberOfLines={1}>{story.title}</Text>
-            <Text style={[type.meta, { fontSize: 13, color: color.dim }]}>{fmt(progress.secondsLeft)}</Text>
+            <Text style={[type.meta, { fontSize: 13, color: color.dim }]}>{fmt(secondsLeft)}</Text>
           </View>
           <View style={s.play}><Play size={22} weight="fill" color={color.text} /></View>
-          <View style={[s.prog, { width: `${progress.fraction * 100}%` }]} />
+          <View style={[s.prog, { width: `${fraction * 100}%` }]} />
         </Glass>
       </PressableScale>
     </View>

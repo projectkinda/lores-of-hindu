@@ -10,11 +10,11 @@ import { ErrorCard } from '@/components/ErrorCard';
 import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '@/components/TabBar';
 import { Art } from '@/components/ui/Art';
 import { Glass } from '@/components/ui/Glass';
-import { DiyaFill, Bow, SageDetail, Sun } from '@/components/ui/icons';
+import { DiyaFill, SageDetail, Sun } from '@/components/ui/icons';
 import { HRow, Poster, SectionHeader, ScrimBottom, StoryCard } from '@/components/ui/Parts';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Area, Feeling, Story } from '@/data/stories';
-import { useJoinSageWaitlist, useStories } from '@/lib/api';
+import { useJoinSageWaitlist, useProfile, useStories } from '@/lib/api';
 import { useAppStore } from '@/store/useAppStore';
 import { color, font, gutter, radius, type } from '@/theme';
 
@@ -33,6 +33,8 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const { data: stories, isLoading, isError, refetch } = useStories();
   const { language, cycleLanguage, isNewUser, toggleHomeState, setFilters } = useAppStore();
+  const { data: profile } = useProfile();
+  const streak = profile?.streak_count ?? 0;
   const joinSage = useJoinSageWaitlist();
   const [joined, setJoined] = useState(false);
 
@@ -45,14 +47,15 @@ export default function Home() {
   if (isError || !stories) return <View style={[s.center, { paddingTop: insets.top }]}><ErrorCard retry={refetch} /></View>;
 
   const browse = (area: Area | null, feeling: Feeling | null) => { setFilters(area, feeling); router.push('/browse'); };
-  const hero = isNewUser ? stories[0] : stories[1];
-  const kicker = isNewUser ? 'Start here · Episode 0' : `Featured · Karna, Part ${hero.part}`;
-  const hook = isNewUser
-    ? "For when you're stuck and can't decide. Then, what the Gita says."
-    : 'Karna is mocked in front of everyone. One man stands up for him, and it comes at a price.';
+  if (stories.length === 0) return <View style={[s.center, { paddingTop: insets.top }]}><ErrorCard retry={refetch} /></View>;
+  const hero = isNewUser ? stories[0] : (stories[1] ?? stories[0]);
+  const kicker = isNewUser ? `Start here · Episode ${hero.episode}` : `Featured · ${hero.seasonTitle}, Episode ${hero.episode}`;
+  const hook = hero.hook ?? "For when you're stuck and can't decide. Then, what the Gita says.";
   const areas = AREAS.filter(a => stories.some(x => x.areas.includes(a)));
-  const karna = stories.filter(x => x.season === 'karna');
-  const arjuna = stories.filter(x => x.season === 'arjuna');
+  const seasons = [...new Set(stories.map(x => x.season))].map(slug => {
+    const eps = stories.filter(x => x.season === slug);
+    return { slug, title: eps[0].seasonTitle, eps };
+  });
   const bottomPad = insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + 100; // clear the bar + mini player
 
   return (
@@ -76,10 +79,10 @@ export default function Home() {
                 <Glass style={s.gbtn}><Text style={[s.gbtnText, language === 'हि' && { fontFamily: 'NotoSansDevanagari_600SemiBold' }]}>{language}</Text></Glass>
               </Pressable>
               {/* Not tappable; long-press is a hidden dev toggle for New user / In progress. */}
-              <Pressable accessible accessibilityLabel="3 day streak" onLongPress={__DEV__ ? toggleHomeState : undefined}>
+              <Pressable accessible accessibilityLabel={`${streak} day streak`} onLongPress={__DEV__ ? toggleHomeState : undefined}>
                 <Glass style={s.gbtn}>
                   <DiyaFill width={18} height={18} color={color.accent} />
-                  <Text style={s.gbtnText}>3</Text>
+                  <Text style={s.gbtnText}>{streak}</Text>
                 </Glass>
               </Pressable>
             </View>
@@ -112,14 +115,12 @@ export default function Home() {
             <SectionHeader title="What's it about" onPress={() => browse(null, null)} />
             <HRow data={areas} width={148} render={a => <AreaTile area={a} count={stories.filter(x => x.areas.includes(a)).length} index={AREAS.indexOf(a)} onPress={() => browse(a, null)} />} />
           </View>
-          <View>
-            <SectionHeader title="Karna's story" count={karna.length} icon={<View style={{ opacity: 0.56 }}><Sun width={22} height={22} color={color.text} /></View>} />
-            <HRow data={karna} width={156} render={x => <Poster story={x} onPress={() => goStory(x)} />} />
-          </View>
-          <View>
-            <SectionHeader title="Arjuna's story" count={arjuna.length} icon={<View style={{ opacity: 0.56 }}><Bow width={22} height={22} color={color.text} /></View>} />
-            <HRow data={arjuna} width={156} render={x => <Poster story={x} onPress={() => goStory(x)} />} />
-          </View>
+          {seasons.map(se => (
+            <View key={se.slug}>
+              <SectionHeader title={se.title} count={se.eps.length} icon={<View style={{ opacity: 0.56 }}><Sun width={22} height={22} color={color.text} /></View>} />
+              <HRow data={se.eps} width={156} render={x => <Poster story={x} onPress={() => goStory(x)} />} />
+            </View>
+          ))}
 
           {/* ASK THE SAGE */}
           <View style={s.sage}>

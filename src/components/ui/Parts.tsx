@@ -69,14 +69,14 @@ export function StoryCard({ story, onPress }: { story: Story; onPress: () => voi
 /** Portrait poster used by the season rows. */
 export function Poster({ story, onPress }: { story: Story; onPress: () => void }) {
   return (
-    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${story.title}, part ${story.part}, ${story.minutes} minutes`} style={{ width: 156, height: 228, borderRadius: radius.md, overflow: 'hidden' }}>
+    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${story.title}, episode ${story.episode}, ${story.minutes} minutes`} style={{ width: 156, height: 228, borderRadius: radius.md, overflow: 'hidden' }}>
       <Art story={story} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'transparent' }]} pointerEvents="none">
         <ScrimBottom />
       </View>
       {story.free && <FreeTag />}
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>
-        <Text style={[type.tag, { color: 'rgba(245,242,237,0.66)', letterSpacing: 0.2 }]}>Part {story.part} · {story.minutes} min</Text>
+        <Text style={[type.tag, { color: 'rgba(245,242,237,0.66)', letterSpacing: 0.2 }]}>Ep {story.episode} · {story.minutes} min</Text>
         <Text style={[font('600'), { color: color.text, fontSize: 16, lineHeight: 20, letterSpacing: -0.1, marginTop: 2 }]} numberOfLines={3}>{story.title}</Text>
       </View>
     </PressableScale>
