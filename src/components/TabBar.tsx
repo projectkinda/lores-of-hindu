@@ -6,7 +6,6 @@ import Animated, {
   ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { User } from 'phosphor-react-native';
 import { Glass } from '@/components/ui/Glass';
 import { Grantham, Reels, Sage, Temple } from '@/components/ui/icons';
 import { useCopy } from '@/i18n';
@@ -28,7 +27,6 @@ const icons: Record<string, (p: { c: string }) => ReactElement> = {
   reels: ({ c }) => <Reels width={28} height={28} color={c} />,
   library: ({ c }) => <Grantham width={28} height={28} color={c} />,
   sage: ({ c }) => <Sage width={28} height={28} color={c} />,
-  profile: ({ c }) => <User size={28} weight="fill" color={c} />,
 };
 
 type Slot = { x: number; w: number };
@@ -36,11 +34,9 @@ type Slot = { x: number; w: number };
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const c = useCopy();
-  const labels: Record<string, string> = { index: c.tabHome, reels: c.tabReels, library: c.tabLibrary, sage: c.tabSage, profile: c.tabProfile };
+  const labels: Record<string, string> = { index: c.tabHome, reels: c.tabReels, library: c.tabLibrary, sage: c.tabSage };
   const { width } = useWindowDimensions();
-  // Five tabs: items size to their labels above this minimum, so the bar still fits a ~384dp
-  // phone with the device font at 130% (the Sage label is the widest).
-  const minWidth = width < 360 ? 54 : width < 400 ? 60 : 68;
+  const minWidth = width < 360 ? 66 : width < 400 ? 76 : 84;
   // Reduced motion: every change below is applied instantly instead of animated.
   const still = useReducedMotion();
 

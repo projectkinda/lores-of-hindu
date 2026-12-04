@@ -3,6 +3,7 @@ import { Play } from 'phosphor-react-native';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorCard } from '@/components/ErrorCard';
+import { ProfileButton } from '@/components/ProfileButton';
 import { HistoryRow, SavedRow, useHistoryStories, useSavedStories } from '@/components/StoryRows';
 import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '@/components/TabBar';
 import { Art } from '@/components/ui/Art';
@@ -41,7 +42,10 @@ export default function Library() {
         contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + 32 }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={[t.largeTitle, s.pad, { color: color.text, marginBottom: 24 }]} accessibilityRole="header">{c.library}</Text>
+        <View style={[s.pad, s.titleRow]}>
+          <Text style={[t.largeTitle, { color: color.text, flex: 1 }]} accessibilityRole="header">{c.library}</Text>
+          <ProfileButton />
+        </View>
 
         {failed ? <View style={s.pad}><ErrorCard retry={() => { saved.refetch(); history.refetch(); }} /></View>
           : loading ? <ActivityIndicator color={color.dim} style={{ marginTop: 40 }} />
@@ -110,6 +114,7 @@ function ContinueCard({ storyId, positionSec }: { storyId: string; positionSec: 
 
 const s = StyleSheet.create({
   pad: { paddingHorizontal: gutter },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 24 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, paddingBottom: 16, borderRadius: radius.md, backgroundColor: color.s1, overflow: 'hidden' },
   cardArt: { width: 72, height: 72, borderRadius: 14 },
   play: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.text, alignItems: 'center', justifyContent: 'center' },

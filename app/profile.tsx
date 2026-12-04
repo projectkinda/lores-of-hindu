@@ -3,14 +3,14 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {
   ArrowUpRight, BookOpen, Envelope, FileText,
-  GoogleLogo, ShieldCheck, Trash, User,
+  GoogleLogo, ShieldCheck, Trash,
 } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '@/components/TabBar';
+import { Profile as ProfileIcon } from '@/components/ui/icons';
 import { PressableScale } from '@/components/ui/PressableScale';
-import { Group, Row } from '@/components/ui/Settings';
+import { Group, Row, ScreenHeader } from '@/components/ui/Settings';
 import { FEEDBACK_EMAIL, PRIVACY_URL, TERMS_URL } from '@/constants';
 import { useCopy, useType, type Copy } from '@/i18n';
 import { AuthError, deleteAccount, linkGoogle, signInWithGoogle, signOut, useAuthUser } from '@/lib/auth';
@@ -33,7 +33,6 @@ const pickNotifs = (p?: Partial<Record<NotifKey, boolean>>): Record<NotifKey, bo
 export default function Profile() {
   const insets = useSafeAreaInsets();
   const c = useCopy();
-  const t = useType();
 
   // Flags live on the profile row, so they survive restarts and follow the account.
   const { data: profile } = useProfile();
@@ -82,10 +81,10 @@ export default function Profile() {
     <View style={{ flex: 1, backgroundColor: color.bg }}>
     <ScrollView
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: gutter, paddingBottom: insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + 32 }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={[t.largeTitle, { color: color.text, marginBottom: 24 }]} accessibilityRole="header">{c.tabProfile}</Text>
+      <ScreenHeader title={c.profile} />
 
       <Identity />
 
@@ -177,7 +176,7 @@ function Identity() {
   return (
     <View style={s.card}>
       <View style={s.who}>
-        <View style={s.avatar}><User size={24} weight="fill" color={color.text} /></View>
+        <View style={s.avatar}><ProfileIcon width={26} height={26} color={color.text} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
           {guest ? (
             <>

@@ -6,7 +6,7 @@ import { type, typeHi, type TypeScale } from '@/theme';
 
 const en = {
   // Tab bar
-  tabHome: 'Home', tabReels: 'Reels', tabLibrary: 'Library', tabSage: 'Sage', tabProfile: 'Profile', soon: 'Soon',
+  tabHome: 'Home', tabReels: 'Reels', tabLibrary: 'Library', tabSage: 'Sage', soon: 'Soon',
   sageTabA11y: 'Sage, coming soon',
 
   // Shared
@@ -88,7 +88,7 @@ const en = {
 export type Copy = typeof en;
 
 const hi: Copy = {
-  tabHome: 'होम', tabReels: 'रील्स', tabLibrary: 'संग्रह', tabSage: 'ऋषि', tabProfile: 'प्रोफ़ाइल', soon: 'जल्द',
+  tabHome: 'होम', tabReels: 'रील्स', tabLibrary: 'संग्रह', tabSage: 'ऋषि', soon: 'जल्द',
   sageTabA11y: 'ऋषि, जल्द आ रहा है',
 
   listen: 'सुनें', free: 'मुफ़्त', comingSoon: 'जल्द आ रहा है', save: 'सहेजें', share: 'शेयर करें',

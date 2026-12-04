@@ -7,6 +7,7 @@ import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnim
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorCard } from '@/components/ErrorCard';
+import { ProfileButton } from '@/components/ProfileButton';
 import { SaveButton } from '@/components/SaveButton';
 import { TAB_BAR_BOTTOM, TAB_BAR_HEIGHT } from '@/components/TabBar';
 import { Art } from '@/components/ui/Art';
@@ -75,6 +76,7 @@ export default function Home() {
             style={StyleSheet.absoluteFill}
           />
           <View style={[s.topbar, { top: insets.top + 4 }]}>
+            <ProfileButton />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable accessibilityRole="button" accessibilityLabel={c.changeLanguage} onPress={cycleLanguage} hitSlop={4}>
                 <Glass blur={false} style={s.gbtn}><Text style={[s.gbtnText, language === 'हि' && { fontFamily: 'NotoSansDevanagari_600SemiBold' }]}>{language}</Text></Glass>
@@ -171,9 +173,8 @@ function AreaTile({ area, count, index, onPress }: { area: Area; count: number; 
 
 const s = StyleSheet.create({
   center: { flex: 1, backgroundColor: color.bg, alignItems: 'center', justifyContent: 'center' },
-  topbar: { position: 'absolute', left: gutter, right: gutter, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', zIndex: 2 },
+  topbar: { position: 'absolute', left: gutter, right: gutter, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 2 },
   gbtn: { height: 40, minWidth: 40, borderRadius: 999, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  gbtnRound: { width: 40, height: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   gbtnText: { ...font('600'), fontSize: 15, color: color.text },
   heroBody: { position: 'absolute', left: gutter, right: gutter, bottom: 8, gap: 8, zIndex: 2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16 },
