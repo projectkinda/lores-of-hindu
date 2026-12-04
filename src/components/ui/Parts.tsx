@@ -12,7 +12,7 @@ import { PressableScale } from './PressableScale';
 export function FreeTag() {
   const c = useCopy();
   return (
-    <Glass style={s.tag}><Text style={[type.tag, { color: color.text }]}>{c.free}</Text></Glass>
+    <Glass blur={false} style={s.tag}><Text style={[type.tag, { color: color.text }]}>{c.free}</Text></Glass>
   );
 }
 

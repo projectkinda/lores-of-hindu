@@ -75,15 +75,15 @@ export default function Home() {
           />
           <View style={[s.topbar, { top: insets.top + 4 }]}>
             <Pressable accessibilityRole="button" accessibilityLabel={c.profile} hitSlop={4}>
-              <Glass style={s.gbtnRound}><User size={20} weight="bold" color={color.text} /></Glass>
+              <Glass blur={false} style={s.gbtnRound}><User size={20} weight="bold" color={color.text} /></Glass>
             </Pressable>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable accessibilityRole="button" accessibilityLabel={c.changeLanguage} onPress={cycleLanguage} hitSlop={4}>
-                <Glass style={s.gbtn}><Text style={[s.gbtnText, language === 'हि' && { fontFamily: 'NotoSansDevanagari_600SemiBold' }]}>{language}</Text></Glass>
+                <Glass blur={false} style={s.gbtn}><Text style={[s.gbtnText, language === 'हि' && { fontFamily: 'NotoSansDevanagari_600SemiBold' }]}>{language}</Text></Glass>
               </Pressable>
               {/* Not tappable; long-press is a hidden dev toggle for New user / In progress. */}
               <Pressable accessible accessibilityLabel={c.streak(streak)} onLongPress={__DEV__ ? toggleHomeState : undefined}>
-                <Glass style={s.gbtn}>
+                <Glass blur={false} style={s.gbtn}>
                   <DiyaFill width={18} height={18} color={color.accent} />
                   <Text style={s.gbtnText}>{streak}</Text>
                 </Glass>
@@ -100,7 +100,7 @@ export default function Home() {
                 <Text style={[font('700'), { fontSize: 16, color: color.ink }]}>{c.listen} <Text style={{ fontWeight: '500', color: 'rgba(17,17,17,0.55)' }}>{c.min(hero.minutes)}</Text></Text>
               </PressableScale>
               <Pressable accessibilityRole="button" accessibilityLabel={c.save} hitSlop={4}>
-                <Glass style={[s.gbtnRound, { width: 50, height: 50 }]}><BookmarkSimple size={20} weight="bold" color={color.text} /></Glass>
+                <Glass blur={false} style={[s.gbtnRound, { width: 50, height: 50 }]}><BookmarkSimple size={20} weight="bold" color={color.text} /></Glass>
               </Pressable>
             </View>
           </View>
