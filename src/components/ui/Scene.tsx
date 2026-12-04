@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { memo, useId, useMemo } from 'react';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 // Generated placeholder scenery (layered ridges + sun) standing in for real story art.
@@ -26,7 +26,9 @@ function ridge(r: () => number, base: number, amp: number, n: number) {
   return `${d} L400 400 L0 400 Z`;
 }
 
-export function Scene({ index, motif }: { index: number; motif?: (typeof MOTIFS)[number] }) {
+// Memoized: the SVG depends only on (index, motif), so parent re-renders (rows, language, query
+// updates) never redraw it.
+export const Scene = memo(function Scene({ index, motif }: { index: number; motif?: (typeof MOTIFS)[number] }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const m = motif ?? MOTIFS[index % 4];
   const scene = useMemo(() => {
@@ -72,4 +74,4 @@ export function Scene({ index, motif }: { index: number; motif?: (typeof MOTIFS)
       <Path d={ridges[2]} fill={p.r[2]} />
     </Svg>
   );
-}
+});

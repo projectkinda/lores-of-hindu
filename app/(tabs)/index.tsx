@@ -15,6 +15,8 @@ import { HRow, Poster, SectionHeader, ScrimBottom, StoryCard } from '@/component
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Area, Feeling, Story } from '@/data/stories';
 import { areaKeys as AREAS, useCopy, useType } from '@/i18n';
+import { ensureHindiFonts } from '@/lib/fonts';
+import { mark } from '@/lib/perf';
 import { useHomeLayout, useJoinSageWaitlist, useProfile, useStories } from '@/lib/api';
 import { useAppStore } from '@/store/useAppStore';
 import { color, font, gutter, radius, type } from '@/theme';
@@ -60,7 +62,7 @@ export default function Home() {
   const bottomPad = insets.bottom + TAB_BAR_BOTTOM + TAB_BAR_HEIGHT + 100; // clear the bar + mini player
 
   return (
-    <View style={{ flex: 1, backgroundColor: color.bg }}>
+    <View style={{ flex: 1, backgroundColor: color.bg }} onLayout={() => requestAnimationFrame(() => { mark('home drawn'); ensureHindiFonts(); })}>
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad }}>
         {/* HERO */}
         <View style={{ height: HERO_HEIGHT }}>

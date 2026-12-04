@@ -2,6 +2,7 @@ import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
+import { mark } from './perf';
 import type { Database } from '../../types/supabase';
 
 // Both values are public by design (publishable key + RLS). NEVER put the service role key here.
@@ -23,9 +24,10 @@ let pending: Promise<void> | null = null;
 export function ensureSession(): Promise<void> {
   pending ??= (async () => {
     const { data } = await supabase.auth.getSession();
-    if (data.session) return;
+    if (data.session) { mark('session ready'); return; }
     const { error } = await supabase.auth.signInAnonymously();
     if (error) throw error;
+    mark('session ready (new anon user)');
   })().catch(e => { pending = null; throw e; });
   return pending;
 }

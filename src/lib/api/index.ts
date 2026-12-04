@@ -2,6 +2,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Area, Feeling, Story } from '@/data/stories';
 import { AUDIO_STALE, FEED_STALE, queryClient } from '@/lib/queryClient';
+import { mark } from '@/lib/perf';
 import { ensureSession, supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import type { Database } from '../../../types/supabase';
@@ -32,7 +33,7 @@ export function useStories() {
   const lang = useLang();
   return useQuery({
     queryKey: ['stories', lang],
-    queryFn: async () => (await rpc<FeedRow[]>('stories_feed_for', { p_lang: lang })).map(toStory),
+    queryFn: async () => { const rows = await rpc<FeedRow[]>('stories_feed_for', { p_lang: lang }); mark('stories fetched'); return rows.map(toStory); },
     staleTime: FEED_STALE,
   });
 }

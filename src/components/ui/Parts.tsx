@@ -1,6 +1,6 @@
 import { CaretRight } from 'phosphor-react-native';
 import { ReactNode } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Story } from '@/data/stories';
 import { useCopy, useType } from '@/i18n';
 import { color, gutter, radius, type } from '@/theme';
@@ -34,9 +34,12 @@ export function SectionHeader({ title, count, icon, onPress }: { title: string; 
 /** Horizontal row: gutter on both ends, 12 gap, snaps to card starts. */
 export function HRow<T>({ data, width, render }: { data: T[]; width: number; render: (item: T, i: number) => ReactNode }) {
   const step = width + 12;
+  const { width: screen } = useWindowDimensions();
   return (
     <FlatList
       horizontal
+      // First render only the cards that fit on screen (+1); the rest follow in later batches.
+      initialNumToRender={Math.ceil((screen - gutter) / step) + 1}
       data={data}
       keyExtractor={(_, i) => String(i)}
       showsHorizontalScrollIndicator={false}
