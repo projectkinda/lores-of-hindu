@@ -1,5 +1,8 @@
 import { router } from 'expo-router';
-import { CaretLeft } from 'phosphor-react-native';
+import {
+  Anchor, Briefcase, CaretLeft, Coins, Crown, Drop, Fire, HandGrabbing, Heart, Heartbeat,
+  Icon, Scales, Sparkle, Spiral, UsersThree,
+} from 'phosphor-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +14,12 @@ import { useRequestStory, useStories } from '@/lib/api';
 import { areaKeys, feelingKeys, useCopy, useType } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { color, font, gutter, type } from '@/theme';
+
+const icons: Record<Area | Feeling, Icon> = {
+  work: Briefcase, love: Heart, family: UsersThree, money: Coins, health: Heartbeat,
+  stuck: Anchor, anxious: Spiral, unfair: Scales, grief: Drop, ego: Crown,
+  temptation: Sparkle, anger: Fire, greed: HandGrabbing,
+};
 
 export default function Browse() {
   const insets = useSafeAreaInsets();
@@ -38,10 +47,10 @@ export default function Browse() {
         <Text style={[t.largeTitle, { color: color.text, marginTop: 16, marginBottom: 24 }]} accessibilityRole="header">{c.browse}</Text>
 
         <Group title={c.itsAbout}>
-          {areaKeys.map(k => <Chip key={k} label={c.areas[k]} soonLabel={c.soon} selected={area === k} soon={!has('areas', k)} onPress={() => setFilters(area === k ? null : k, feeling)} />)}
+          {areaKeys.map(k => <Chip key={k} icon={icons[k]} label={c.areas[k]} soonLabel={c.soon} selected={area === k} soon={!has('areas', k)} onPress={() => setFilters(area === k ? null : k, feeling)} />)}
         </Group>
         <Group title={c.feelsLike}>
-          {feelingKeys.map(k => <Chip key={k} label={c.feelings[k]} soonLabel={c.soon} selected={feeling === k} soon={!has('feelings', k)} onPress={() => setFilters(area, feeling === k ? null : k)} />)}
+          {feelingKeys.map(k => <Chip key={k} icon={icons[k]} label={c.feelings[k]} soonLabel={c.soon} selected={feeling === k} soon={!has('feelings', k)} onPress={() => setFilters(area, feeling === k ? null : k)} />)}
         </Group>
 
         <View style={s.rh}>
@@ -91,11 +100,12 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function Chip({ label, soonLabel, selected, soon, onPress }: { label: string; soonLabel: string; selected: boolean; soon: boolean; onPress: () => void }) {
+function Chip({ icon: Glyph, label, soonLabel, selected, soon, onPress }: { icon: Icon; label: string; soonLabel: string; selected: boolean; soon: boolean; onPress: () => void }) {
   const bg = selected ? (soon ? color.s2 : color.text) : color.s1;
   const fg = selected ? (soon ? color.text : color.ink) : soon ? color.faint : color.text;
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={[s.chip, { backgroundColor: bg }]}>
+      <Glyph size={18} weight={selected ? 'fill' : 'regular'} color={fg} style={{ marginRight: 2 }} />
       <Text style={[font('600'), { fontSize: 15, color: fg }]}>{label}</Text>
       {soon && <Text style={[font('500'), { fontSize: 12, color: selected ? color.dim : color.faint }]}>{soonLabel}</Text>}
     </Pressable>
@@ -104,7 +114,7 @@ function Chip({ label, soonLabel, selected, soon, onPress }: { label: string; so
 
 const s = StyleSheet.create({
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.s1, alignItems: 'center', justifyContent: 'center', marginLeft: -4 },
-  chip: { height: 44, paddingHorizontal: 18, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chip: { height: 44, paddingLeft: 16, paddingRight: 18, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6 },
   rh: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 4 },
   li: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
   tx: { flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.hair },
